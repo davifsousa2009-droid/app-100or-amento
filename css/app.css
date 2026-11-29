@@ -689,3 +689,33 @@ body.cinco .col-rivais:not(.um) .rt b{font-size:7.5px}
 body.cinco .col-rivais.um .rt i{width:44px;height:44px;font-size:14px}
 body.cinco .col-rivais.um .rt.vazio i{width:34px;height:34px;font-size:16px}
 body.cinco .col-rivais.um .rt b{font-size:11px}
+
+/* ---- correções: leilão inteiro cabe numa tela de notebook (768px de altura) ---- */
+.fases{padding:6px 16px 8px}
+.topo-in{height:56px}
+.leilao-sec{padding-top:14px;padding-bottom:30px}
+.etapa{scroll-margin-top:104px}
+.lote-card{padding:16px 16px 12px}
+.relogio{width:92px;height:92px;margin-bottom:2px}
+.rel-txt b{font-size:40px}
+.rel-txt span{font-size:11px}
+.foto-lote,.foto-lote .foto{width:104px;height:104px}
+.foto-lote{margin:4px auto 8px}
+.nota-lote{width:48px;height:48px;left:-22px;top:28px}
+.nota-lote b{font-size:22px}
+.clube-lote{width:40px;height:40px;right:-12px}
+.clube-lote .distintivo{width:30px;height:30px}
+.nome-lote{font-size:25px}
+.chips-lote{margin:8px 0 2px}
+.lance-lote{margin-top:8px}
+.lance-lote .price{font-size:44px}
+.hist{margin-top:4px}
+.lote-n{margin-top:4px}
+.col-lote .bids{margin-top:10px}
+.col-lote .bids button{padding:12px 4px}
+.col-sub{margin:5px 0 8px}
+.campo-eu{aspect-ratio:40/42}
+@media(max-height:820px){.campo-eu{aspect-ratio:40/38}}
+/* apelido da formação embaixo do número, nos botões da escalação */
+.forms button small{display:block;font-family:var(--text);font-style:normal;font-stretch:100%;font-size:11px;font-weight:500;color:var(--ink2)}
+.forms button.act small{color:#3D6A53}

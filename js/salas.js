@@ -23,7 +23,37 @@ const Salas = (() => {
     return id;
   })();
 
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  /* salas salvas por versões antigas do jogo não têm todos os campos: completa aqui */
+  function normalizar(s) {
+    s.expulsos = s.expulsos || [];
+    s.espectadores = s.espectadores || [];
+    s.jogadores = (s.jogadores || []).filter(j => j && j.id);
+    s.campeonato = s.campeonato || 'br';
+    s.timeSize = s.timeSize === 5 ? 5 : 11;
+    s.formato = s.formato || 'ambos';
+    s.poolPorTec = s.poolPorTec || (s.timeSize === 5 ? 7 : 12);
+    s.tempo = s.tempo || 20;
+    s.max = Math.min(MAX_TEC, Math.max(MIN_TEC, s.max || 8));
+    s.janelas = s.janelas ?? 1;
+    s.overallVisivel = s.overallVisivel !== false;
+    if (!s.formacao || (typeof FORM !== 'undefined' && (!FORM[s.formacao] || FORM[s.formacao].length !== s.timeSize)))
+      s.formacao = s.timeSize === 5 ? '2-1-1' : '4-3-3';
+    s.jogadores.forEach(j => {
+      j.bot = !!j.bot;
+      if (j.pronto === undefined) j.pronto = j.bot;
+      if (j.escudo === undefined) j.escudo = null;
+      if (!j.formacao || (typeof FORM !== 'undefined' && (!FORM[j.formacao] || FORM[j.formacao].length !== s.timeSize))) j.formacao = s.formacao;
+    });
+    if (!s.jogadores.some(j => j.id === s.adminId)) { const h = s.jogadores.find(j => !j.bot); if (h) s.adminId = h.id; }
+    return s;
+  }
+  const load = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY)) || {};
+      for (const c in d) { if (!d[c] || typeof d[c] !== 'object') delete d[c]; else normalizar(d[c]); }
+      return d;
+    } catch { return {}; }
+  };
   const save = d => localStorage.setItem(KEY, JSON.stringify(d));
   const listeners = new Set();
   const emit = () => listeners.forEach(f => f());

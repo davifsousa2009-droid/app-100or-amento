@@ -89,7 +89,7 @@ function autoFit(players,form){
   });
   return {slots,extra};
 }
-const fillReserves=slots=>slots.forEach(s=>{if(!s.p)s.p={nome:'Reserva '+s.pos,pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};});
+const fillReserves=slots=>slots.forEach(s=>{if(!s.p)s.p={nome:'Reserva '+rotulo(s.pos,s.x,s.y),pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};});
 const force=slots=>Math.round(slots.reduce((t,s)=>t+(s.p?eff(s.p,s.pos):0),0)/slots.length);
 
 const pitchLines=`<svg class="lines" viewBox="0 0 68 80" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".35">
@@ -305,7 +305,7 @@ function finishAuction(){
 }
 function fillMyReserves(){
   let n=A.reservesPending||0;
-  A.lineup.forEach(s=>{if(!s.p&&n>0){s.p={nome:'Reserva '+s.pos,pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};n--;}});
+  A.lineup.forEach(s=>{if(!s.p&&n>0){s.p={nome:'Reserva '+rotulo(s.pos,s.x,s.y),pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};n--;}});
   A.reservesPending=n;
 }
 /* chamada pela sala (js/telas.js) quando o admin inicia a partida.
