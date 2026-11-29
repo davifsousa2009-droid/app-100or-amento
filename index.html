@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Martelo FC — leilão de jogadores com os amigos</title>
+<title>Leilão de jogadores com os amigos</title>
 <meta name="description" content="Cada técnico com R$ 100. Leilão de jogadores ao vivo, escalação livre e uma janela pra proteger os seus e tirar os dos outros.">
-<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><g transform='rotate(38 24 24)' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'> <rect x='21' y='19' width='6.5' height='26' rx='3.2' fill='%23F2F7F3'/><path d='M22.5 31.5l4-2M22.5 38.5l4-2' stroke='%2306402B' stroke-width='1.2' fill='none'/> <rect x='8' y='5' width='31' height='16' rx='5.5' fill='%23008000'/><path d='M15 6v14M27 6v14' stroke='%238FE3B4' stroke-width='1.2' fill='none'/> <ellipse cx='38.5' cy='13' rx='3.6' ry='7.6' fill='%238FE3B4'/></g></svg>">
+<link rel="preload" href="assets/fonts/saira-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
 <header class="topo"><div class="wrap topo-in">
-  <a class="marca" href="#/" aria-label="Martelo FC, início">
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="15" height="9" rx="2" transform="rotate(-35 12 10)" fill="var(--blue)"/><rect x="13" y="13" width="4" height="16" rx="2" transform="rotate(-35 15 21)" fill="var(--ink)"/><rect x="3" y="27" width="16" height="3" rx="1.5" fill="var(--ink)"/></svg>
-    <span>Martelo <b>FC</b></span>
+  <a class="marca" href="#/" aria-label="Página inicial">
+    <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(38 24 24)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="21" y="19" width="6.5" height="26" rx="3.2" fill="#F2F7F3"/><path d="M22.5 31.5l4-2M22.5 38.5l4-2" stroke="#06402B" stroke-width="1.2" fill="none"/>
+      <rect x="8" y="5" width="31" height="16" rx="5.5" fill="#008000"/><path d="M15 6v14M27 6v14" stroke="#8FE3B4" stroke-width="1.2" fill="none"/>
+      <ellipse cx="38.5" cy="13" rx="3.6" ry="7.6" fill="#8FE3B4"/></g></svg>
   </a>
   <div class="navinfo" id="navInfo"></div>
 </div></header>
@@ -35,9 +38,9 @@
 
     <figure class="prancheta" aria-label="Prancheta mostrando o jogo: leilão, escalação e ataque">
       <svg viewBox="0 0 420 470" role="img">
-        <rect x="6" y="6" width="408" height="458" rx="14" fill="#fff" stroke="var(--line2)" stroke-width="2"/>
-        <rect x="160" y="0" width="100" height="22" rx="6" fill="var(--ink)"/>
-        <g fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linecap="round" opacity=".55">
+        <rect x="6" y="6" width="408" height="458" rx="14" fill="#fff" stroke="#D5DDD7" stroke-width="2"/>
+        <rect x="160" y="0" width="100" height="22" rx="6" fill="#06402B"/>
+        <g fill="none" stroke="#06402B" stroke-width="2.2" stroke-linecap="round" opacity=".55">
           <rect x="40" y="48" width="340" height="380" rx="3"/>
           <line x1="40" y1="238" x2="380" y2="238"/>
           <circle cx="210" cy="238" r="42"/>
@@ -45,24 +48,24 @@
           <rect x="135" y="370" width="150" height="58"/>
         </g>
         <g class="tracos" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="t1" d="M330 70 C 300 120, 250 130, 222 168" stroke="var(--red)" stroke-width="3.5"/>
-          <path class="t1" d="M214 160 l10 10 l4 -14" stroke="var(--red)" stroke-width="3.5"/>
-          <path class="t2" d="M124 300 C 128 268, 152 252, 186 250" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 7"/>
-          <path class="t3" d="M300 300 q 28 -10 34 20 q 6 30 -26 28 q -26 -2 -20 -30" stroke="var(--blue)" stroke-width="3"/>
+          <path class="t1" d="M330 70 C 300 120, 250 130, 222 168" stroke="#D3342B" stroke-width="3.5"/>
+          <path class="t1" d="M214 160 l10 10 l4 -14" stroke="#D3342B" stroke-width="3.5"/>
+          <path class="t2" d="M124 300 C 128 268, 152 252, 186 250" stroke="#06402B" stroke-width="3" stroke-dasharray="7 7"/>
+          <path class="t3" d="M300 300 q 28 -10 34 20 q 6 30 -26 28 q -26 -2 -20 -30" stroke="#06402B" stroke-width="3"/>
         </g>
         <g class="imas">
-          <g><circle cx="210" cy="402" r="17" fill="var(--ink)"/><text x="210" y="408" text-anchor="middle">GO</text></g>
-          <g><circle cx="120" cy="320" r="17" fill="var(--blue)"/><text x="120" y="326" text-anchor="middle">ZG</text></g>
-          <g><circle cx="300" cy="320" r="17" fill="var(--blue)"/><text x="300" y="326" text-anchor="middle">ZG</text></g>
-          <g><circle cx="210" cy="250" r="17" fill="var(--blue)"/><text x="210" y="256" text-anchor="middle">MC</text></g>
-          <g><circle cx="210" cy="176" r="17" fill="var(--yellow)"/><text x="210" y="182" text-anchor="middle" fill="var(--ink)">9</text></g>
-          <g><circle cx="340" cy="64" r="15" fill="var(--red)"/><text x="340" y="69" text-anchor="middle">?</text></g>
+          <g><circle cx="210" cy="402" r="17" fill="#06402B"/><text x="210" y="408" text-anchor="middle">GO</text></g>
+          <g><circle cx="120" cy="320" r="17" fill="#008000"/><text x="120" y="326" text-anchor="middle">ZG</text></g>
+          <g><circle cx="300" cy="320" r="17" fill="#008000"/><text x="300" y="326" text-anchor="middle">ZG</text></g>
+          <g><circle cx="210" cy="250" r="17" fill="#008000"/><text x="210" y="256" text-anchor="middle">MC</text></g>
+          <g><circle cx="210" cy="176" r="17" fill="#F2C230"/><text x="210" y="182" text-anchor="middle" fill="#06402B">9</text></g>
+          <g><circle cx="340" cy="64" r="15" fill="#D3342B"/><text x="340" y="69" text-anchor="middle">?</text></g>
         </g>
-        <g class="notas" font-family="Caveat, cursive" font-size="25" fill="var(--ink)">
-          <text x="250" y="148" fill="var(--red)">rouba esse!</text>
+        <g class="notas" font-family="Caveat, cursive" font-size="25" fill="#06402B">
+          <text x="250" y="148" fill="#D3342B">rouba esse!</text>
           <text x="150" y="300">escalo onde quiser</text>
-          <text x="262" y="392" fill="var(--blue)">protegido</text>
-          <text x="52" y="148" font-size="22" fill="var(--ink2)">paguei R$ 31</text>
+          <text x="262" y="392" fill="#008000">protegido</text>
+          <text x="52" y="148" font-size="22" fill="#4B6B5A">paguei R$ 31</text>
         </g>
       </svg>
     </figure>
@@ -85,7 +88,7 @@
     </dl>
   </section>
 
-  <footer class="wrap rodape">Martelo FC é um projeto em construção. Ideias e bugs são bem-vindos.</footer>
+  <footer class="wrap rodape">Projeto em construção. Ideias e bugs são bem-vindos.</footer>
 </main>
 
 <!-- ============ SALAS ABERTAS ============ -->
@@ -118,7 +121,7 @@
   <div class="linha"><div class="rot"><h3>Overall dos jogadores</h3></div><div class="ctl"><div class="seg" id="mOvr"></div></div></div>
   <div class="linha"><div class="rot"><h3>Sua formação</h3><p>Dá pra trocar durante o leilão, e você escala cada jogador onde quiser.</p></div>
     <div class="ctl formsel"><div class="fgrid" id="mForm"></div><div class="minipitch" id="mPitch"></div></div></div>
-  <div class="linha casa"><div class="rot"><h3>Regras do Martelo</h3><p>O que este jogo tem e os outros não.</p></div>
+  <div class="linha casa"><div class="rot"><h3>Regras exclusivas</h3><p>O que este jogo tem e os outros não.</p></div>
     <div class="ctl">
       <span class="sub-rot">Proteger e atacar</span><div class="seg seg3" id="mJan"></div>
       <span class="sub-rot">Tempo por lote</span><div class="seg seg3" id="mTempo"></div>

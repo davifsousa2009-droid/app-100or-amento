@@ -1,4 +1,4 @@
-# 🔨 Martelo FC
+# app-100orçamento
 
 Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100pracada, com mecânicas próprias:
 
@@ -19,7 +19,7 @@ Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100p
    - **quem pode entrar:** pública ou privada;
    - **overall:** à mostra ou escondido;
    - **formação**, com prévia no campinho (as de 5 incluem Retranca 3-1 e Tudo ou nada 1-3);
-   - **Regras do Martelo FC (exclusivo):** Proteger & Atacar desligado, com 1 ou com 2 janelas, e tempo por lote. Também lista as regras fixas: Fichas, escalação livre com penalidade, lance inicial por status, anti-sniper, ordem imprevisível e jogador sem comprador.
+   - **Regras exclusivas:** Proteger & Atacar desligado, com 1 ou com 2 janelas, e tempo por lote. Também lista as regras fixas: Fichas, escalação livre com penalidade, lance inicial por status, anti-sniper, ordem imprevisível e jogador sem comprador.
 3. **Entrar com código:** nome do técnico + código de 6 caracteres, ou o link de convite `#/entrar/CÓDIGO`. Se o campeonato já começou, a pessoa entra como **espectador**.
 4. **Lobby** (`#/sala/CÓDIGO`):
    - mostra as configurações da sala, o código e os botões de copiar código e link;
@@ -47,13 +47,15 @@ js/salas.js         criar/entrar/sair/admin. Hoje usa o localStorage, depois vir
 js/telas.js         navegação e interface das telas
 js/app.js           regras: leilão, escalação, proteger & atacar
 assets/fotos/       fotos dos jogadores
-assets/fonts/       fontes Barlow, Barlow Condensed e Caveat (licença OFL), servidas pelo próprio projeto
+assets/fonts/       fontes Saira e Caveat (licença OFL), servidas pelo próprio projeto
 ```
 
 ## Identidade visual
 
-**Prancheta do técnico:** um quadro branco de vestiário (#F4F5F1) com cores de caneta. O azul (#2448C8) marca as ações, o vermelho (#D3342B) marca ataque e perigo, o amarelo de ímã (#F0BE2C) marca dinheiro e Fichas, e os textos usam tinta azul-marinho (#15203B). Os jogadores aparecem como ímãs redondos no campinho.
-Barlow Condensed é a fonte de títulos, preços e placar. Barlow é a fonte do texto. Caveat aparece só nas anotações da prancheta da tela inicial, que é a única animação automática do site.
+- **Logo:** um martelo de leilão desenhado em SVG (`index.html`), nas cores do site. Também é o favicon.
+- **Cores:** o fundo é verde #06402B. Os botões são #008000 com texto branco. O verde-menta #8FE3B4 marca seleção, foco e progresso, o amarelo #F2C230 marca dinheiro, Fichas e overall, e o vermelho #FF6B5E marca ataque e alertas.
+- **Fonte:** Saira (variável, licença OFL), servida pelo próprio projeto. Títulos, preços e números usam a versão condensada e itálica. O texto usa a largura normal.
+- **Ilustração:** a prancheta do técnico na tela inicial, com anotações em Caveat. É a única animação automática do site.
 
 ## Regras implementadas
 
