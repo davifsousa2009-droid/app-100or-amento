@@ -1,0 +1,369 @@
+const VAGAS=11, RESERVA_PRECO=1, RESERVA_OVR=62, TEMPO=20, CRAQUE_OVR=83;
+
+/* Penalidade fora da posição: PEN[origem][destino] = pontos perdidos */
+const POS=['GOL','LAT','ZAG','VOL','MEI','PON','ATA'];
+const PEN={
+  GOL:{GOL:0, LAT:40,ZAG:38,VOL:42,MEI:45,PON:48,ATA:48},
+  LAT:{GOL:45,LAT:0, ZAG:3, VOL:8, MEI:12,PON:10,ATA:36},
+  ZAG:{GOL:45,LAT:5, ZAG:0, VOL:6, MEI:15,PON:25,ATA:30},
+  VOL:{GOL:45,LAT:10,ZAG:6, VOL:0, MEI:4, PON:15,ATA:20},
+  MEI:{GOL:45,LAT:15,ZAG:18,VOL:5, MEI:0, PON:5, ATA:8 },
+  PON:{GOL:45,LAT:10,ZAG:28,VOL:14,MEI:5, PON:0, ATA:4 },
+  ATA:{GOL:45,LAT:25,ZAG:30,VOL:18,MEI:8, PON:4, ATA:0 },
+};
+const pen=(from,to)=>PEN[from][to];
+const eff=(p,slotPos)=>Math.max(1,p.ovr-pen(p.pos,slotPos));
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let toastT;
+function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+const initials=n=>n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function avatar(p){const img=p.foto?`<img src="${p.foto}" alt="" onerror="this.remove()">`:'';return `<div class="av" style="background:${p.cor||'#2c5640'}">${initials(p.nome)}${img}</div>`;}
+const fichasFor=g=>g>=95?2:g>50?1:0;
+function chips(el,n){el.innerHTML='';for(let i=0;i<2;i++)el.insertAdjacentHTML('beforeend',`<div class="chip${i<n?' on':''}">${i<n?'F':''}</div>`);}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%5)*70+'ms';io.observe(el);});
+
+/* ---------- ordem do leilão: aleatória, craques espalhados ---------- */
+function ordemLeilao(pool){
+  const craques=shuffle(pool.filter(p=>p.ovr>=CRAQUE_OVR));
+  const res=shuffle(pool.filter(p=>p.ovr<CRAQUE_OVR));
+  if(!craques.length) return res;
+  const seg=(res.length+craques.length)/craques.length;
+  craques.forEach((c,i)=>{const at=Math.min(res.length,Math.floor(i*seg+Math.random()*seg));res.splice(at,0,c);});
+  return res;
+}
+/* tamanho do pool numa sala real: técnicos × 11 + margem de ~3% */
+const poolSize=n=>Math.ceil(n*VAGAS*1.03);
+
+/* ---------- formações ---------- */
+const FORM={
+  '4-3-3':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',50,57],['MEI',28,46],['MEI',72,46],['PON',15,24],['ATA',50,16],['PON',85,24]],
+  '4-4-2':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['PON',12,43],['VOL',37,52],['MEI',63,52],['PON',88,43],['ATA',35,20],['ATA',65,20]],
+  '3-5-2':[['GOL',50,90],['ZAG',25,73],['ZAG',50,76],['ZAG',75,73],['LAT',10,47],['VOL',35,57],['MEI',50,43],['VOL',65,57],['LAT',90,47],['ATA',35,20],['ATA',65,20]],
+  '4-2-3-1':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',35,57],['VOL',65,57],['PON',15,35],['MEI',50,38],['PON',85,35],['ATA',50,16]],
+};
+const slotsOf=f=>FORM[f].map(([pos,x,y])=>({pos,x,y,p:null}));
+/* encaixe automático (só usado pelos bots e ao trocar de formação) */
+function autoFit(players,form){
+  const slots=slotsOf(form), extra=[];
+  [...players].sort((a,b)=>b.ovr-a.ovr).forEach(p=>{
+    const free=slots.filter(s=>!s.p); if(!free.length){extra.push(p);return;}
+    free.sort((a,b)=>pen(p.pos,a.pos)-pen(p.pos,b.pos))[0].p=p;
+  });
+  return {slots,extra};
+}
+const fillReserves=slots=>slots.forEach(s=>{if(!s.p)s.p={nome:'Reserva '+s.pos,pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};});
+const force=slots=>Math.round(slots.reduce((t,s)=>t+(s.p?eff(s.p,s.pos):0),0)/slots.length);
+
+const pitchLines=`<svg class="lines" viewBox="0 0 68 80" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".35">
+<rect x="2" y="2" width="64" height="76"/><line x1="2" y1="40" x2="66" y2="40"/><circle cx="34" cy="40" r="7"/>
+<rect x="18" y="66" width="32" height="12"/><rect x="26" y="73" width="16" height="5"/><rect x="18" y="2" width="32" height="12"/><rect x="26" y="2" width="16" height="5"/></svg>`;
+function drawPitch(el,slots,o={}){
+  el.innerHTML=pitchLines;
+  slots.forEach((sl,i)=>{
+    const d=document.createElement('div'); d.style.left=sl.x+'%'; d.style.top=sl.y+'%';
+    if(!sl.p){ d.className='tok empty'; d.innerHTML=`<div class="av">${sl.pos}</div><div class="nm">vaga</div>`; }
+    else{
+      const p=sl.p, e=eff(p,sl.pos), fora=p.pos!==sl.pos;
+      d.className='tok'+(p.reserve?' reserve':' star')+(fora?' fora':'');
+      d.innerHTML=`${avatar(p)}<span class="o${fora?' down':''}">${e}</span><div class="nm">${p.nome}</div>${fora?`<div class="imm" style="background:#5a2a2a;color:#ffb3b3">${p.pos}→${sl.pos} (${p.ovr})</div>`:''}${p.imm?'<div class="imm">IMUNE</div>':''}`;
+      d.title=fora?`${p.nome}: ${p.pos} jogando de ${sl.pos} (${p.ovr} → ${e})`:p.nome;
+      if(o.prot===i){d.classList.add('prot');d.insertAdjacentHTML('beforeend','<div class="badge s">🛡️</div>');}
+      if(o.targ===i){d.classList.add('targ');d.insertAdjacentHTML('beforeend','<div class="badge a" style="left:auto;right:-4px;top:16px">⚔️</div>');}
+      if(o.fx&&o.fx[i]) d.classList.add(o.fx[i]);
+    }
+    if(o.sel===i) d.classList.add('sel');
+    if(o.dropTarget) d.classList.add('drop');
+    if(o.onClick&&!(o.skipImm&&sl.p&&sl.p.imm)&&(sl.p||o.emptyClick)){d.classList.add('click');d.onclick=()=>o.onClick(i);}
+    el.appendChild(d);
+  });
+}
+
+/* ---------- estado ---------- */
+const BOTNAMES=['Tigrão','Raposinha','Fogão FC','Galo Doido','Urubu Rei','Peixe Bom','Verdão Raiz','Colorado','Tricolor','Leão da Ilha','Furacão','Coxa','Bugre','Vovô','Dragão','Papão','Timbu','Macaca','Tubarão'];
+const A={nTec:8,saldo:100,gasto:0,form:'4-3-3',lineup:slotsOf('4-3-3'),bench:[],lots:[],lot:0,price:0,leader:null,t:TEMPO,run:false,passed:false,done:false,bots:[],sel:null};
+const myCount=()=>A.lineup.filter(s=>s.p).length+A.bench.length;
+const maxBid=(saldo,count)=>saldo-(VAGAS-count-1)*RESERVA_PRECO;
+let tick,botT=[];
+const P={step:0};
+
+/* ---------- lobby ---------- */
+function lobbyInfo(){const n=+$('#rng').value;$('#nTec').textContent=n;
+  $('#poolInfo').innerHTML=`Numa sala real com ${n} técnicos, o leilão teria cerca de <b>${poolSize(n)} jogadores</b> (${n} × 11 + margem). Nesta demo são só os ${JOGADORES.length} jogadores de teste.`;}
+$('#rng').oninput=lobbyInfo; lobbyInfo();
+
+/* ---------- leilão ---------- */
+function renderSide(){
+  $('#saldo').textContent='R$ '+A.saldo;
+  const cnt=myCount(), mx=maxBid(A.saldo,cnt), closed=cnt>=VAGAS;
+  $('#maxb').textContent=closed?'—':'R$ '+mx;
+  const f=fichasFor(A.gasto); chips($('#chips'),f);
+  $('#fhint').innerHTML=f===2?'Máximo atingido! 2/2 Fichas':`Gasto: R$ ${A.gasto}. ${f===0?'Mais de R$ 50 = 1ª Ficha':'R$ 95 ou mais = 2ª Ficha'}`;
+  $('#nRiv').textContent=`(${A.bots.length+1})`;
+  $('#rivals').innerHTML=`<div class="r"><span>🧑 <b>Você</b></span><span>R$ ${A.saldo} • ${cnt}/11</span></div>`+
+    A.bots.map(b=>`<div class="r"><span>🤖 ${b.name}</span><span>R$ ${b.saldo} • ${b.stars.length}/11${b.stars.length>=VAGAS?' 🔒':''}</span></div>`).join('');
+  const L=A.lots[A.lot], can=A.run&&!A.passed&&!closed&&A.leader!=='you';
+  let h='';
+  [1,5,10].forEach(v=>{
+    const val=A.leader?A.price+v:(L?L.inicial:0)+(v-1);
+    const ok=can&&val<=mx;
+    h+=`<button data-v="${val}" ${ok?'':'disabled'}>${A.leader?'+R$ '+v:(v===1?'Abrir':'+R$ '+(v-1))}<small>→ R$ ${val}</small></button>`;
+  });
+  h+=`<button class="pass" data-v="pass" ${can?'':'disabled'}>Passar<small>sair do lote</small></button>`;
+  $('#bids').innerHTML=h;
+  document.querySelectorAll('#bids button').forEach(b=>b.onclick=()=>userBid(b.dataset.v));
+  $('#cbtn').disabled=!can; $('#cval').disabled=!can;
+  $('#cval').placeholder=L?`Digite de R$ ${A.leader?A.price+1:L.inicial} até R$ ${mx}`:'Digite seu lance';
+  $('#passed').style.display=A.passed&&A.run?'block':'none';
+  $('#closed').style.display=closed&&!A.done?'block':'none';
+}
+function userBid(v){
+  if(!A.run) return;
+  if(v==='pass'){A.passed=true;toast('✋ Você passou. O lote segue sem você.');renderSide();return;}
+  placeBid('you',+v);
+}
+$('#cbtn').onclick=()=>{
+  const v=Math.floor(+$('#cval').value), L=A.lots[A.lot], min=A.leader?A.price+1:L.inicial, mx=maxBid(A.saldo,myCount());
+  if(!v||v<min){toast(`O lance precisa ser de pelo menos R$ ${min}`);return;}
+  if(v>mx){toast(`Seu lance máximo é R$ ${mx} (R$ 1 reservado por vaga)`);return;}
+  $('#cval').value=''; placeBid('you',v);
+};
+$('#cval').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cbtn').click();});
+function placeBid(who,val){
+  A.price=val; A.leader=who; $('#pLbl').textContent='Lance atual';
+  const p=$('#price'); p.textContent='R$ '+val; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+  $('#lead').innerHTML=`Liderando: <b>${who==='you'?'Você':A.bots.find(b=>b.id===who).name}</b>`;
+  if(A.t<3){A.t=5;const e=$('#ext');e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1200);}
+  renderSide();
+}
+function showLot(){
+  const L=A.lots[A.lot];
+  $('#lotN').textContent=`Lote ${A.lot+1}/${A.lots.length}`; $('#lotC').textContent=L.clube;
+  $('#pPh').style.background=L.cor;
+  $('#pPh').innerHTML=`<div class="ovr">${L.ovr}</div>${initials(L.nome)}${L.foto?`<img src="${L.foto}" alt="" onerror="this.remove()">`:''}`;
+  $('#pNm').textContent=L.nome; $('#pSub').textContent=`${L.pos} • ${L.clube}`;
+  const pc=$('#pc'); pc.classList.remove('pop'); void pc.offsetWidth; pc.classList.add('pop');
+  Object.assign(A,{price:0,leader:null,t:TEMPO,passed:false});
+  $('#pLbl').textContent='Lance inicial'; $('#price').textContent='R$ '+L.inicial; $('#lead').textContent='Ninguém deu lance ainda';
+  A.bots.forEach(b=>b.max=Math.round(L.inicial*rnd(2.5,8)*b.agg));
+}
+function botLoop(b){
+  if(!A.run) return;
+  const L=A.lots[A.lot], mx=Math.min(b.max,maxBid(b.saldo,b.stars.length));
+  const chance=Math.min(.6,3/A.bots.length);
+  if(b.stars.length<VAGAS&&A.leader!==b.id&&Math.random()<chance){
+    const val=A.leader?A.price+(Math.random()<.25?5:1):L.inicial;
+    if(val<=mx) placeBid(b.id,val);
+  }
+  botT.push(setTimeout(()=>botLoop(b),rnd(900,2400)));
+}
+function startLot(){
+  showLot(); A.run=true; renderSide();
+  A.bots.forEach(b=>botT.push(setTimeout(()=>botLoop(b),rnd(1500,5000))));
+  tick=setInterval(()=>{
+    A.t=Math.max(0,A.t-.1);
+    $('#clk').style.width=(A.t/TEMPO*100)+'%'; $('#secs').textContent=A.t.toFixed(1)+'s';
+    $('#clock').classList.toggle('hot',A.t<3);
+    if(A.t<=0) endLot();
+  },100);
+}
+async function endLot(){
+  A.run=false; clearInterval(tick); botT.forEach(clearTimeout); botT=[];
+  const L=A.lots[A.lot], s=$('#sold');
+  if(A.leader){
+    s.textContent='VENDIDO!';
+    if(A.leader==='you'){
+      const before=fichasFor(A.gasto); A.saldo-=A.price; A.gasto+=A.price; A.bench.push({...L});
+      toast(fichasFor(A.gasto)>before?`🪙 Nova Ficha! ${L.nome} foi pro seu banco. Escale ele no campinho!`:`${L.nome} foi pro seu banco (R$ ${A.price}). Escale ele no campinho!`);
+      renderTeam();
+    }else{const b=A.bots.find(x=>x.id===A.leader);b.saldo-=A.price;b.gasto+=A.price;b.stars.push({...L});toast(`${b.name} levou ${L.nome} por R$ ${A.price}`);}
+  }else{ s.textContent='SEM LANCE'; A.unsold.push({...L}); toast(`${L.nome} ficou sem comprador`); }
+  s.classList.add('show'); renderSide();
+  await sleep(1600); s.classList.remove('show');
+  A.lot++;
+  if(A.lot<A.lots.length){await sleep(300);startLot();} else finishAuction();
+}
+function finishAuction(){
+  A.lot=A.lots.length-1;
+  // 1) sem comprador -> time incompleto que gastou mais (menor saldo)
+  const msgs=[];
+  A.unsold.forEach(p=>{
+    const teams=[{id:'you',saldo:A.saldo,count:myCount()},...A.bots.map(b=>({id:b.id,saldo:b.saldo,count:b.stars.length}))].filter(t=>t.count<VAGAS).sort((a,b)=>a.saldo-b.saldo);
+    const t=teams[0]; if(!t) return;
+    if(t.id==='you'){A.bench.push(p);msgs.push(`📦 ${p.nome} ficou sem comprador e foi pro <b>seu</b> time, que tinha o menor saldo.`);}
+    else{const b=A.bots.find(x=>x.id===t.id);b.stars.push(p);msgs.push(`📦 ${p.nome} ficou sem comprador e foi pro ${b.name}, que tinha o menor saldo.`);}
+  });
+  // 2) simula o resto do leilão: vagas restantes viram reservas de R$ 1
+  const vagas=VAGAS-myCount(), before=fichasFor(A.gasto);
+  A.saldo-=vagas*RESERVA_PRECO; A.gasto+=vagas*RESERVA_PRECO; A.done=true;
+  A.bots.forEach(b=>{const r=VAGAS-b.stars.length;b.saldo-=r;b.gasto+=r;});
+  A.reservesPending=vagas;
+  fillMyReserves();
+  const f=fichasFor(A.gasto);
+  renderSide(); renderTeam();
+  $('#ov').innerHTML=`<h3>Fim do leilão!</h3>
+   <p>${msgs.join('<br>')}${msgs.length?'<br><br>':''}O resto do leilão foi simulado: <b>${vagas} vaga(s)</b> preenchidas com reservas de R$ 1.<br>
+   Total gasto: <b style="color:var(--lime)">R$ ${A.gasto}</b> • Fichas: <b style="color:var(--gold)">${f}</b>${f>before?' (as reservas te deram mais uma)':''}</p>
+   <p style="color:var(--gold)">Agora escale seus jogadores no campinho. Ninguém foi colocado por você.</p>
+   <a href="#campinho" class="btn pri">Ir pro campinho ⚽</a>`;
+  $('#ov').classList.remove('hide');
+  setupAttack(false);
+}
+function fillMyReserves(){
+  let n=A.reservesPending||0;
+  A.lineup.forEach(s=>{if(!s.p&&n>0){s.p={nome:'Reserva '+s.pos,pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};n--;}});
+  A.reservesPending=n;
+}
+$('#startA').onclick=()=>{
+  A.nTec=+$('#rng').value;
+  A.bots=shuffle(BOTNAMES).slice(0,A.nTec-1).map((n,i)=>({id:'b'+i,name:'Bot '+n,saldo:100,gasto:0,stars:[],agg:rnd(.7,1.15)}));
+  A.lots=ordemLeilao(JOGADORES); A.unsold=[];
+  $('#ov').classList.add('hide'); startLot();
+};
+
+/* ---------- campinho: escalação manual ---------- */
+let locked=false;
+function renderForms(){
+  $('#forms').innerHTML=Object.keys(FORM).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''}>${f}</button>`).join('');
+  document.querySelectorAll('#forms button').forEach(b=>b.onclick=()=>{
+    const players=A.lineup.filter(s=>s.p).map(s=>s.p);
+    A.form=b.dataset.f; A.lineup=slotsOf(A.form);
+    // mantém os mesmos 11 e só redistribui pelas novas posições (você pode ajustar depois)
+    const {slots,extra}=autoFit(players,A.form); A.lineup=slots; A.bench.push(...extra); A.sel=null;
+    renderForms(); renderTeam(); toast(`Formação ${A.form}. Confira as posições!`);
+  });
+}
+function renderTeam(){
+  const selSlot=A.sel&&A.sel.type==='slot'?A.sel.i:null;
+  drawPitch($('#myPitch'),A.lineup,{sel:selSlot,emptyClick:true,onClick:locked?null:slotClick});
+  const bench=$('#bench');
+  bench.classList.toggle('drop',selSlot!==null&&!!A.lineup[selSlot].p);
+  bench.innerHTML=A.bench.length?'':'<span class="empty-b">Banco vazio</span>';
+  A.bench.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='bp'+(A.sel&&A.sel.type==='bench'&&A.sel.i===i?' sel':'');
+    d.innerHTML=`${avatar(p)}<span class="o">${p.ovr}</span><div class="nm">${p.nome}<br><span style="color:var(--mut)">${p.pos}</span></div>`;
+    d.onclick=e=>{e.stopPropagation(); if(locked)return; A.sel=(A.sel&&A.sel.type==='bench'&&A.sel.i===i)?null:{type:'bench',i}; renderTeam();};
+    bench.appendChild(d);
+  });
+  $('#bCount').textContent=`(${A.bench.length})`;
+  const filled=A.lineup.filter(s=>s.p).length;
+  $('#cnt').textContent=`${filled}/11 escalados`+(A.lineup.some(s=>s.p&&s.p.pos!==s.pos)?' • ⚠ tem jogador fora de posição':'');
+  $('#force').textContent=filled?force(A.lineup):'—';
+  if(P.step===1) renderAttack();
+}
+$('#bench').onclick=()=>{ // manda o selecionado do campo pro banco
+  if(locked||!A.sel||A.sel.type!=='slot') return;
+  const s=A.lineup[A.sel.i]; if(!s.p) return;
+  if(s.p.reserve){toast('Reserva não vai pro banco. Troque por outro jogador.');return;}
+  A.bench.push(s.p); s.p=null; A.sel=null; fillMyReserves(); renderTeam();
+};
+function slotClick(i){
+  const s=A.lineup[i];
+  if(!A.sel){ if(s.p){A.sel={type:'slot',i};renderTeam();} return; }
+  if(A.sel.type==='bench'){
+    const p=A.bench.splice(A.sel.i,1)[0];
+    if(s.p){ if(s.p.reserve) A.reservesPending=(A.reservesPending||0)+1; else A.bench.push(s.p); }
+    s.p=p; A.sel=null; fillMyReserves();
+    const f=pen(p.pos,s.pos); if(f) toast(`⚠ ${p.nome} (${p.pos}) jogando de ${s.pos}: ${p.ovr} → ${eff(p,s.pos)}`);
+  }else{
+    if(A.sel.i===i){A.sel=null;renderTeam();return;}
+    const a=A.lineup[A.sel.i]; [a.p,s.p]=[s.p,a.p]; A.sel=null;
+  }
+  renderTeam();
+}
+function renderPenal(){
+  let h='<tr><th>origem ↓ / joga em →</th>'+POS.map(p=>`<th>${p}</th>`).join('')+'</tr>';
+  POS.forEach(r=>{h+=`<tr><th>${r}</th>`+POS.map(c=>{const v=PEN[r][c];const cl=v===0?'z':v<=6?'l':v<=15?'m':'h';return `<td class="${cl}">${v?'-'+v:'✓'}</td>`;}).join('')+'</tr>';});
+  $('#penal').innerHTML=h;
+}
+
+/* ---------- proteger & atacar ---------- */
+function setupAttack(){
+  $('#rvSel').innerHTML=[...A.bots].sort((a,b)=>b.stars.length-a.stars.length).map(b=>`<option value="${b.id}">🤖 ${b.name} (${b.stars.length} comprado${b.stars.length===1?'':'s'})</option>`).join('');
+  $('#rvSel').onchange=()=>{ if(P.step===1) loadRival(); };
+  $('#lock').classList.add('hide'); $('#go').disabled=false;
+  P.step=1; P.prot=null; P.targ=null; P.f=fichasFor(A.gasto);
+  loadRival();
+  $('#log').innerHTML=`<div class="inf">Você tem ${P.f} Ficha(s). Monte seu time no campinho antes de confirmar a proteção, porque depois a escalação trava.</div>`;
+}
+function loadRival(){
+  P.bot=A.bots.find(b=>b.id===$('#rvSel').value);
+  const {slots}=autoFit(P.bot.stars,'4-4-2'); fillReserves(slots); P.rv=slots; P.rvF=fichasFor(P.bot.gasto);
+  renderAttack();
+}
+function renderAttack(fx={}){
+  const my=P.step>=2?P.my:A.lineup;
+  drawPitch($('#aMy'),my,{prot:P.prot,targ:P.step===3?P.rvTarg:null,fx:fx.my,onClick:P.step===1?i=>{P.prot=P.prot===i?null:i;renderAttack();}:null});
+  drawPitch($('#aRv'),P.rv,{prot:P.step===3?P.rvProt:null,targ:P.targ,fx:fx.rv,skipImm:true,
+    onClick:P.step===2?i=>{if(P.f<1){toast('Você não tem Fichas para atacar');return;}P.targ=P.targ===i?null:i;renderAttack();}:null});
+  $('#myInfo').textContent=`força ${force(my)} • ${P.f} 🪙`;
+  $('#rvInfo').textContent=`força ${force(P.rv)} • ${P.rvF} 🪙`;
+  ['ph1','ph2','ph3'].forEach((id,k)=>$('#'+id).className='phs'+(P.step===k+1?' act':P.step>k+1?' done':''));
+  $('#instr').innerHTML=P.step===1?'Escolha o rival no menu e toque em <b>1 jogador seu</b> para proteger (grátis).':
+    P.step===2?(P.f>=1?'Toque em <b>1 jogador do rival</b> para atacar (1 Ficha).':'Você está <b>sem Fichas</b>, então só defende.'):'Escolhas reveladas!';
+}
+function log(h,c=''){$('#log').insertAdjacentHTML('beforeend',`<div class="${c}">${h}</div>`);}
+function swapIdx(team,pos,except){
+  let c=team.map((s,i)=>({s,i})).filter(x=>x.i!==except&&x.s.p.pos===pos&&!x.s.p.imm);
+  if(!c.length) c=team.map((s,i)=>({s,i})).filter(x=>x.i!==except&&!x.s.p.imm);
+  return c.sort((a,b)=>eff(a.s.p,a.s.pos)-eff(b.s.p,b.s.pos))[0].i;
+}
+$('#go').onclick=()=>{
+  if(P.step===1){
+    if(A.lineup.some(s=>!s.p)){toast('Complete os 11 no campinho antes');return;}
+    if(P.prot===null){toast('Escolha 1 jogador para proteger');return;}
+    locked=true; renderForms(); renderTeam(); $('#rvSel').disabled=true;
+    P.my=A.lineup.map(s=>({...s,p:{...s.p}}));
+    log(`🛡️ Você protegeu <b>${P.my[P.prot].p.nome}</b>. Escalação travada.`,'inf');
+    P.step=2; $('#go').textContent=P.f>=1?'Atacar às cegas ⚔️':'Continuar sem atacar'; renderAttack();
+  }else if(P.step===2){
+    if(P.f>=1&&P.targ===null){toast('Escolha 1 jogador do rival');return;}
+    resolve();
+  }
+};
+async function resolve(){
+  $('#go').style.display='none';
+  const rvSorted=P.rv.map((s,i)=>({s,i})).sort((a,b)=>eff(b.s.p,b.s.pos)-eff(a.s.p,a.s.pos));
+  P.rvProt=rvSorted[0].i;
+  const mine=P.my.map((s,i)=>({s,i})).filter(x=>!x.s.p.imm).sort((a,b)=>b.s.p.ovr-a.s.p.ovr);
+  P.rvTarg=P.rvF>=1?(Math.random()<.6?mine[0].i:mine[1].i):null;
+  if(P.targ!==null)P.f--; if(P.rvTarg!==null)P.rvF--;
+  P.step=3; const flip={}; P.rv.forEach((_,i)=>flip[i]='in'); renderAttack({rv:flip});
+  await sleep(900); log(`🤖 ${P.bot.name} protegeu <b>${P.rv[P.rvProt].p.nome}</b>.`,'inf'); await sleep(700);
+  let stolenAt=null;
+  if(P.targ!==null){
+    const t=P.rv[P.targ].p;
+    if(P.targ===P.rvProt){log(`❌ Seu ataque em <b>${t.nome}</b> bateu na proteção. A Ficha foi gasta.`,'bad');renderAttack({rv:{[P.targ]:'shake'}});}
+    else{
+      const gi=swapIdx(P.my,t.pos,P.prot), g=P.my[gi].p;
+      P.my[gi].p={...t,imm:true}; P.rv[P.targ].p={...g}; stolenAt=P.targ;
+      log(`✅ Ataque certeiro! <b>${t.nome}</b> (${t.ovr}) é seu e entra na vaga de <b>${g.nome}</b>, que vai pro rival. ${t.nome} agora está imune.`,'ok');
+      renderAttack({my:{[gi]:'in'},rv:{[P.targ]:'in'}});
+    }
+  }else log('⏭️ Você não atacou nesta janela.','inf');
+  await sleep(1300);
+  if(P.rvTarg===null) log(`🤖 ${P.bot.name} está sem Fichas e não pode atacar.`,'ok');
+  else{
+    const tp=P.my[P.rvTarg].p; log(`⚔️ ${P.bot.name} atacou <b>${tp.nome}</b>…`,'inf'); await sleep(800);
+    if(P.rvTarg===P.prot||tp.imm){log(`🛡️ Bloqueado! ${tp.nome} estava ${tp.imm?'imune':'protegido'}.`,'ok');renderAttack({my:{[P.rvTarg]:'shake'}});}
+    else{
+      const gi=swapIdx(P.rv,tp.pos,stolenAt??-1), g=P.rv[gi].p;
+      P.rv[gi].p={...tp,imm:true}; P.my[P.rvTarg].p={...g};
+      log(`💥 ${P.bot.name} roubou <b>${tp.nome}</b> (${tp.ovr}) e te entregou <b>${g.nome}</b> (${g.ovr}).`,'bad');
+      renderAttack({my:{[P.rvTarg]:'in'},rv:{[gi]:'in'}});
+    }
+  }
+  await sleep(600); log(`🔒 Janela fechada. Força: você ${force(P.my)} × ${force(P.rv)} ${P.bot.name}.`);
+  $('#reset').style.display='';
+}
+$('#reset').onclick=()=>location.reload();
+
+/* init */
+A.lots=[...JOGADORES]; A.unsold=[];
+renderForms(); renderTeam(); renderPenal(); renderSide();
+drawPitch($('#aMy'),slotsOf('4-3-3')); drawPitch($('#aRv'),slotsOf('4-4-2'));
