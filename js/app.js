@@ -47,9 +47,22 @@ const poolSize=n=>Math.ceil(n*VAGAS*1.03);
 
 /* ---------- formações ---------- */
 const FORM={
-  '4-3-3':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',50,57],['MEI',28,46],['MEI',72,46],['PON',15,24],['ATA',50,16],['PON',85,24]],
-  '4-4-2':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['PON',12,43],['VOL',37,52],['MEI',63,52],['PON',88,43],['ATA',35,20],['ATA',65,20]],
-  '3-5-2':[['GOL',50,90],['ZAG',25,73],['ZAG',50,76],['ZAG',75,73],['LAT',10,47],['VOL',35,57],['MEI',50,43],['VOL',65,57],['LAT',90,47],['ATA',35,20],['ATA',65,20]],
+  /* 11 em campo (na ordem em que aparecem pra escolher) */
+  '3-4-2-1':[['GOL',50,90],['ZAG',25,74],['ZAG',50,77],['ZAG',75,74],['LAT',10,50],['VOL',37,56],['VOL',63,56],['LAT',90,50],['MEI',32,33],['MEI',68,33],['ATA',50,15]],
+  '3-4-3':[['GOL',50,90],['ZAG',25,74],['ZAG',50,77],['ZAG',75,74],['LAT',10,50],['MEI',37,54],['MEI',63,54],['LAT',90,50],['PON',15,24],['ATA',50,16],['PON',85,24]],
+  '3-5-2':[['GOL',50,90],['ZAG',25,74],['ZAG',50,77],['ZAG',75,74],['LAT',10,47],['VOL',35,57],['MEI',50,43],['VOL',65,57],['LAT',90,47],['ATA',35,19],['ATA',65,19]],
+  '4-1-4-1':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',50,59],['PON',12,42],['MEI',37,45],['MEI',63,45],['PON',88,42],['ATA',50,16]],
+  '4-2-3-1':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',35,57],['VOL',65,57],['PON',15,35],['MEI',50,37],['PON',85,35],['ATA',50,15]],
+  '4-2-4':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',35,52],['VOL',65,52],['PON',12,24],['ATA',37,17],['ATA',63,17],['PON',88,24]],
+  '4-3-1-2':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['MEI',25,52],['VOL',50,57],['MEI',75,52],['MEI',50,37],['ATA',35,18],['ATA',65,18]],
+  '4-3-3':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',50,57],['MEI',28,46],['MEI',72,46],['PON',15,24],['ATA',50,16],['PON',85,24]],
+  '4-3-3 of':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',50,56],['MEI',30,41],['MEI',70,41],['PON',12,21],['ATA',50,14],['PON',88,21]],
+  '4-3-3 co':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',32,57],['VOL',68,57],['MEI',50,45],['PON',15,26],['ATA',50,17],['PON',85,26]],
+  '4-3-3 eq':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['MEI',25,50],['MEI',50,52],['MEI',75,50],['PON',15,25],['ATA',50,16],['PON',85,25]],
+  '4-4-2':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['PON',12,43],['VOL',37,52],['MEI',63,52],['PON',88,43],['ATA',35,19],['ATA',65,19]],
+  '4-4-2 lo':[['GOL',50,90],['LAT',12,70],['ZAG',37,75],['ZAG',63,75],['LAT',88,70],['VOL',50,61],['MEI',20,46],['MEI',80,46],['MEI',50,33],['ATA',35,17],['ATA',65,17]],
+  '5-3-2':[['GOL',50,90],['LAT',8,62],['ZAG',28,74],['ZAG',50,77],['ZAG',72,74],['LAT',92,62],['MEI',25,46],['VOL',50,50],['MEI',75,46],['ATA',35,20],['ATA',65,20]],
+  '5-4-1':[['GOL',50,90],['LAT',8,62],['ZAG',28,74],['ZAG',50,77],['ZAG',72,74],['LAT',92,62],['PON',12,42],['VOL',37,48],['VOL',63,48],['PON',88,42],['ATA',50,18]],
   /* 5 em campo (1 goleiro + 4 na linha) */
   '2-1-1':[['GOL',50,88],['ZAG',30,67],['ZAG',70,67],['MEI',50,45],['ATA',50,20]],
   '1-2-1':[['GOL',50,88],['ZAG',50,68],['MEI',24,46],['MEI',76,46],['ATA',50,20]],
@@ -57,8 +70,13 @@ const FORM={
   '1-1-2':[['GOL',50,88],['ZAG',50,68],['MEI',50,46],['ATA',32,22],['ATA',68,22]],
   '3-1':[['GOL',50,88],['ZAG',20,64],['ZAG',50,70],['ZAG',80,64],['ATA',50,26]],
   '1-3':[['GOL',50,88],['ZAG',50,66],['PON',18,30],['ATA',50,22],['PON',82,30]],
-  '4-2-3-1':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',35,57],['VOL',65,57],['PON',15,35],['MEI',50,38],['PON',85,35],['ATA',50,16]],
 };
+/* nome que aparece pra cada formação: [esquema, apelido] */
+const FORM_APELIDO={'4-2-4':'Tudo ou nada','4-3-3':'Padrão','4-3-3 of':'Ofensivo','4-3-3 co':'Contenção','4-3-3 eq':'Equilibrado',
+  '4-4-2 lo':'Losango','5-3-2':'Retranca','5-4-1':'Retranca','3-1':'Retranca','1-3':'Tudo ou nada','2-2':'Equilibrado'};
+const formNome=f=>f.split(' ')[0];
+/* rótulo da posição no campinho: LE/LD, PE/PD, MC... */
+const rotulo=(pos,x,y)=>pos==='LAT'?(x<50?'LE':'LD'):pos==='PON'?(x<50?'PE':'PD'):pos==='MEI'?(y<40?'MEI':'MC'):pos;
 const formsDe=n=>Object.keys(FORM).filter(f=>FORM[f].length===n);
 const formRival=()=>VAGAS===5?'2-1-1':'4-4-2';
 const slotsOf=f=>FORM[f].map(([pos,x,y])=>({pos,x,y,p:null}));
@@ -81,7 +99,7 @@ function drawPitch(el,slots,o={}){
   el.innerHTML=pitchLines;
   slots.forEach((sl,i)=>{
     const d=document.createElement('div'); d.style.left=sl.x+'%'; d.style.top=sl.y+'%';
-    if(!sl.p){ d.className='tok empty'; d.innerHTML=`<div class="av">${sl.pos}</div><div class="nm">vaga</div>`; }
+    if(!sl.p){ d.className='tok empty'; d.innerHTML=`<div class="av">+</div><div class="nm rot">${rotulo(sl.pos,sl.x,sl.y)}</div>`; }
     else{
       const p=sl.p, e=eff(p,sl.pos), fora=p.pos!==sl.pos;
       d.className='tok'+(p.reserve?' reserve':' star')+(fora?' fora':'');
@@ -235,7 +253,9 @@ function iniciarPartida(sala){
   VAGAS=sala.timeSize||11;
   OVR_VISIVEL=sala.overallVisivel!==false;
   JANELAS=sala.janelas??1;
-  A.form=FORM[sala.formacao]&&FORM[sala.formacao].length===VAGAS?sala.formacao:formsDe(VAGAS)[0];
+  const eu=sala.jogadores.find(j=>j.id===Salas.meuId)||{};
+  const fEsc=eu.formacao||sala.formacao;
+  A.form=FORM[fEsc]&&FORM[fEsc].length===VAGAS?fEsc:formsDe(VAGAS)[0];
   A.lineup=slotsOf(A.form); renderForms(); renderTeam();
   // sem janela de mercado: esconde a fase de Proteger & Atacar
   document.getElementById('ataque').style.display=JANELAS>0?'':'none';
@@ -250,13 +270,13 @@ function iniciarPartida(sala){
 /* ---------- campinho: escalação manual ---------- */
 let locked=false;
 function renderForms(){
-  $('#forms').innerHTML=formsDe(VAGAS).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''}>${f}</button>`).join('');
+  $('#forms').innerHTML=formsDe(VAGAS).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''} title="${FORM_APELIDO[f]||''}">${formNome(f)}${FORM_APELIDO[f]?`<small>${FORM_APELIDO[f]}</small>`:''}</button>`).join('');
   document.querySelectorAll('#forms button').forEach(b=>b.onclick=()=>{
     const players=A.lineup.filter(s=>s.p).map(s=>s.p);
     A.form=b.dataset.f; A.lineup=slotsOf(A.form);
     // mantém os mesmos 11 e só redistribui pelas novas posições (você pode ajustar depois)
     const {slots,extra}=autoFit(players,A.form); A.lineup=slots; A.bench.push(...extra); A.sel=null;
-    renderForms(); renderTeam(); toast(`Formação ${A.form}. Confira as posições!`);
+    renderForms(); renderTeam(); toast(`Formação ${formNome(A.form)}${FORM_APELIDO[A.form]?' '+FORM_APELIDO[A.form]:''}. Confira as posições.`);
   });
 }
 function renderTeam(){

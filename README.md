@@ -21,10 +21,13 @@ Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100p
    - **formação**, com prévia no campinho (as de 5 incluem Retranca 3-1 e Tudo ou nada 1-3);
    - **Regras exclusivas:** Proteger & Atacar desligado, com 1 ou com 2 janelas, e tempo por lote. Também lista as regras fixas: Fichas, escalação livre com penalidade, lance inicial por status, anti-sniper, ordem imprevisível e jogador sem comprador.
 3. **Entrar com código:** nome do técnico + código de 6 caracteres, ou o link de convite `#/entrar/CÓDIGO`. Se o campeonato já começou, a pessoa entra como **espectador**.
-4. **Lobby** (`#/sala/CÓDIGO`):
-   - mostra as configurações da sala, o código e os botões de copiar código e link;
-   - o 👑 **admin** muda a visibilidade, as vagas e o tempo, adiciona bots, remove técnicos (quem foi removido não volta), passa a coroa e inicia a partida;
-   - se o admin sair, a coroa passa pro próximo técnico humano.
+4. **Sala (saguão)** (`#/sala/CÓDIGO`): tem uma barra de etapas no topo (Saguão, Leilão, Escalação, Mercado e Campeonato) e, em seguida:
+   - **Técnicos conectados**, o código da sala (escondido, com botões de mostrar e copiar), **Copiar convite** e **Compartilhar**.
+   - **Seu escudo:** os 20 clubes da Série A. Cada clube só pode ser de um técnico na sala. Os clubes aparecem com as cores e a sigla, sem os escudos oficiais.
+   - **Técnicos:** um cartão por técnico com o clube e o status "Pronto" ou "Aguardando". Vagas livres e o botão "+ Adicionar bot" também aparecem como cartões. O admin (coroa) pode passar a coroa ou remover alguém.
+   - **Sua formação:** um campinho com as posições (GOL, LE, ZAG, LD, VOL, MC, PE, PD, ATA) e 15 formações de 11 (3-4-2-1 até 5-4-1 Retranca) ou 6 de 5 em campo.
+   - **Cartão da nota de R$ 100:** resumo da sala, o botão **Estou pronto** e, só pro admin, **Começar leilão**, que libera quando todos confirmam (com no mínimo 5 técnicos). Embaixo aparece quem ainda falta confirmar.
+   - **Como funciona** e **Sala e clube:** o admin muda o formato, o tamanho do time, a visibilidade, o tempo por lote e o máximo de técnicos. Pros outros, essas opções aparecem só pra leitura.
 5. **Partida** (`#/jogo/CÓDIGO`): leilão → escalação → Proteger & Atacar, seguindo a configuração da sala (5/11, overall, formação e janelas).
 
 **Testar o multiplayer local:** abra o jogo em duas abas. Crie a sala numa delas e, na outra, entre com o código (ou cole o link de convite).

@@ -60,6 +60,12 @@ const Salas = (() => {
     return n;
   }
   const toque = s => { s.atualizada = Date.now(); };
+  const escudoLivre = s => {
+    const usados = new Set(s.jogadores.map(j => j.escudo));
+    const livres = (typeof CLUBES !== 'undefined' ? CLUBES : []).filter(c => !usados.has(c.id));
+    return livres.length ? livres[Math.floor(Math.random() * livres.length)].id : null;
+  };
+  const novoTecnico = (s, id, nome, bot) => ({ id, nome, bot, escudo: escudoLivre(s), pronto: !!bot, formacao: s.formacao });
 
   return {
     meuId, MIN_TEC, MAX_TEC,
@@ -74,8 +80,9 @@ const Salas = (() => {
         d[code] = {
           ...resto, code, max: Math.min(MAX_TEC, Math.max(MIN_TEC, cfg.max)),
           adminId: meuId, status: 'aguardando', criada: Date.now(), atualizada: Date.now(),
-          expulsos: [], espectadores: [], jogadores: [{ id: meuId, nome: apelido, bot: false }]
+          expulsos: [], espectadores: [], jogadores: []
         };
+        d[code].jogadores.push(novoTecnico(d[code], meuId, apelido, false));
         return code;
       });
       for (let i = 0; i < (cfg.bots || 0); i++) await this.addBot(code);
@@ -104,7 +111,7 @@ const Salas = (() => {
           return s;
         }
         if (s.jogadores.length >= s.max) throw new Error('A sala está cheia.');
-        s.jogadores.push({ id: meuId, nome: nomeUnico(s, apelido), bot: false }); toque(s);
+        s.jogadores.push(novoTecnico(s, meuId, nomeUnico(s, apelido), false)); toque(s);
         return s;
       });
     },
@@ -139,7 +146,7 @@ const Salas = (() => {
         if (s.jogadores.length >= s.max) throw new Error('A sala já está cheia.');
         const usados = new Set(s.jogadores.map(j => j.nome));
         const nome = 'Bot ' + (BOTS.find(b => !usados.has('Bot ' + b)) || 'Extra ' + s.jogadores.length);
-        s.jogadores.push({ id: 'bot_' + Math.random().toString(36).slice(2, 8), nome, bot: true }); toque(s);
+        s.jogadores.push(novoTecnico(s, 'bot_' + Math.random().toString(36).slice(2, 8), nome, true)); toque(s);
       });
     },
 
@@ -156,6 +163,9 @@ const Salas = (() => {
           if (patch.max < s.jogadores.length) throw new Error(`Já tem ${s.jogadores.length} técnicos na sala.`);
           patch.max = Math.min(MAX_TEC, Math.max(MIN_TEC, patch.max));
         }
+        if (patch.timeSize && patch.timeSize !== s.timeSize) {
+          s.jogadores.forEach(j => { j.formacao = patch.formacao; if (!j.bot) j.pronto = false; });
+        }
         Object.assign(s, patch); toque(s);
       });
     },
@@ -169,10 +179,29 @@ const Salas = (() => {
       });
     },
 
+    /* escudo: cada clube só pode ser de um técnico na sala */
+    async escolherEscudo(code, clube) {
+      return mutate(d => {
+        const s = pegar(d, code), eu = s.jogadores.find(j => j.id === meuId);
+        if (!eu) throw new Error('Você não está nessa sala.');
+        const dono = s.jogadores.find(j => j.escudo === clube && j.id !== meuId);
+        if (dono) throw new Error(`Esse clube já é de ${dono.nome}.`);
+        eu.escudo = clube; toque(s);
+      });
+    },
+    async setPronto(code, pronto) {
+      return mutate(d => { const s = pegar(d, code), eu = s.jogadores.find(j => j.id === meuId); if (eu) { eu.pronto = pronto; toque(s); } });
+    },
+    async setFormacao(code, formacao) {
+      return mutate(d => { const s = pegar(d, code), eu = s.jogadores.find(j => j.id === meuId); if (eu) { eu.formacao = formacao; toque(s); } });
+    },
+
     async iniciar(code) {
       return mutate(d => {
         const s = pegar(d, code); exigirAdmin(s);
-        if (s.jogadores.length < MIN_TEC) throw new Error(`Precisa de pelo menos ${MIN_TEC} técnicos (pode completar com bots).`);
+        if (s.jogadores.length < MIN_TEC) throw new Error(`Precisa de pelo menos ${MIN_TEC} técnicos. Dá pra completar com bots.`);
+        const falta = s.jogadores.filter(j => !j.pronto).map(j => j.nome);
+        if (falta.length) throw new Error(`Falta confirmar: ${falta.join(', ')}.`);
         s.status = 'em_jogo'; toque(s);
       });
     },

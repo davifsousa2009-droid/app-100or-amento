@@ -56,13 +56,33 @@
   }
   window.addEventListener('hashchange', rota);
 
-  function renderNav() {
+  function renderNav(sala) {
     const n = q('#navInfo');
+    document.body.classList.toggle('com-fases', st.tela === 'jogo' || st.tela === 'lobby');
     if (st.tela === 'jogo' || st.tela === 'lobby') {
-      n.innerHTML = `<span>Sala <b>${esc(st.sala || '')}</b></span><button id="navSair">Sair da sala</button>`;
+      n.innerHTML = `${sala ? `<span class="camp-badge">${esc(camp(sala.campeonato).nome)}</span>` : ''}<span>Sala <b>${esc(st.sala || '')}</b></span><button id="navSair">Sair</button>`;
       q('#navSair').onclick = sairDaSala;
+      marcarFase(st.tela === 'lobby' ? 'saguao' : st.fase || 'leilao');
     } else n.innerHTML = st.apelido ? `<span>Jogando como <b>${esc(st.apelido)}</b></span>` : '';
   }
+  /* barra de etapas: no saguão só marca; na partida rola até a seção */
+  const ORDEM = ['saguao', 'leilao', 'campinho', 'ataque', 'campeonato'];
+  function marcarFase(f) {
+    st.fase = f;
+    q('#fases').querySelectorAll('button').forEach(b => {
+      const i = ORDEM.indexOf(b.dataset.f), atual = ORDEM.indexOf(f);
+      b.classList.toggle('act', b.dataset.f === f);
+      b.classList.toggle('feito', i < atual);
+      if (b.dataset.f !== 'campeonato') b.disabled = st.tela === 'lobby' ? b.dataset.f !== 'saguao' : b.dataset.f === 'saguao' || (b.dataset.f === 'ataque' && document.getElementById('ataque').style.display === 'none');
+    });
+  }
+  q('#fases').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const el = document.getElementById(b.dataset.f);
+    if (st.tela === 'jogo' && el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  const obsFase = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && st.tela === 'jogo') marcarFase(e.target.id); }), { rootMargin: '-45% 0px -50% 0px' });
+  ['leilao', 'campinho', 'ataque'].forEach(id => obsFase.observe(document.getElementById(id)));
+
 
   /* ================= MODAIS ================= */
   const abrir = id => q('#' + id).classList.add('on');
@@ -254,12 +274,17 @@
     go('#/sala/' + s.code); aviso(`Sala criada! Código: ${s.code}`);
   };
 
-  /* ================= LOBBY ================= */
-  function chips(s) {
-    return [camp(s.campeonato).nome, `${s.timeSize || 11} em campo`, FORMATOS[s.formato] || '', `${Salas.lotes(s)} lotes`,
-      `overall ${s.overallVisivel === false ? 'escondido' : 'à mostra'}`, s.janelas ? `${s.janelas} janela${s.janelas > 1 ? 's' : ''} de ataque` : 'sem proteger e atacar', s.formacao ? `formação ${s.formacao}` : '']
-      .filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
-  }
+  /* ================= SALA (SAGUÃO) ================= */
+  const clube = id => CLUBES.find(c => c.id === id);
+  const claro = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
+  const distintivo = (id, extra = '') => {
+    const c = clube(id);
+    if (!c) return `<span class="distintivo" style="background:#3E6B4E" ${extra}>?</span>`;
+    return `<span class="distintivo" style="background:linear-gradient(135deg,${c.c1} 0 58%,${c.c2} 58%);color:${claro(c.c1) ? '#111' : '#fff'}" ${extra}>${c.sigla}</span>`;
+  };
+  const COROA = '<svg class="coroa" viewBox="0 0 15 12" aria-label="admin"><path d="M1 10.5 0 2l4 3.5L7.5 0 11 5.5 15 2l-1 8.5z" fill="#F2C230"/></svg>';
+  let mostrarCodigo = false;
+
   async function renderLobby() {
     const s = await Salas.obter(st.sala);
     if (!s || !(s.jogadores.some(j => j.id === Salas.meuId) || Salas.souEspectador(s))) {
@@ -267,68 +292,115 @@
       setSala(null); aviso(exp ? 'Você foi removido da sala pelo admin.' : s ? 'Entre com seu nome pra participar.' : 'Essa sala não existe mais.');
       return go(s && !exp ? '#/entrar/' + s.code : '#/');
     }
-    q('#lbChips').innerHTML = chips(s);
-    if (Salas.souEspectador(s)) return renderEspectador(s);
-    if (s.status === 'em_jogo') return comecarJogo(s);
+    renderNav(s);
+    const W = q('.sala-w'), esp = Salas.souEspectador(s);
+    W.classList.toggle('espectador', esp);
+    if (!esp && s.status === 'em_jogo') return comecarJogo(s);
 
-    const souAdmin = s.adminId === Salas.meuId;
-    q('#lbNome').textContent = s.nome;
-    q('#lbSub').innerHTML = s.publica ? '<span class="tag pub">Pública</span> Aparece na lista de salas abertas.' : '<span class="tag priv">Privada</span> Só entra quem tiver o código.';
-    q('#lbCode').textContent = s.code;
+    const eu = s.jogadores.find(j => j.id === Salas.meuId), souAdmin = s.adminId === Salas.meuId;
+    const adm = s.jogadores.find(j => j.id === s.adminId);
+    q('.sala-topo h1').textContent = esp ? 'Você está assistindo.' : 'Prepare o seu time.';
+    q('.sala-topo p').textContent = esp
+      ? (s.status === 'em_jogo' ? 'O campeonato já começou. Como espectador, você acompanha a sala, mas não dá lance nem escala time.' : 'Você entrou como espectador. Quando a partida começar, você acompanha por aqui.')
+      : 'Mande o convite pra galera e escolha o clube e a formação enquanto eles chegam.';
     q('#lbCount').textContent = `${s.jogadores.length}/${s.max}`;
+    q('#lbCode').textContent = mostrarCodigo ? s.code : '••••••';
+    q('#lbEye').setAttribute('aria-label', mostrarCodigo ? 'Esconder código' : 'Mostrar código');
 
-    const tecs = s.jogadores.map(j => {
-      const eu = j.id === Salas.meuId, adm = j.id === s.adminId;
-      const tags = [adm && '<span class="adm">Admin</span>', eu && 'você', j.bot && 'bot'].filter(Boolean).join(', ') || 'técnico';
-      const acts = souAdmin && !eu ? `<div class="acts">${!j.bot ? `<button data-adm="${j.id}">Tornar admin</button>` : ''}<button class="x" data-exp="${j.id}" aria-label="Remover ${esc(j.nome)}">Remover</button></div>` : '';
-      return `<div class="tec${eu ? ' eu' : ''}"><div class="ava" style="background:${j.bot ? '#6b7a70' : cor(j.nome)}">${esc(ini(j.nome))}</div>
-        <div><div class="nm">${esc(j.nome)}</div><div class="tg">${tags}</div></div>${acts}</div>`;
+    /* técnicos */
+    const cards = s.jogadores.map(j => {
+      const c = clube(j.escudo), ehEu = j.id === Salas.meuId, ehAdm = j.id === s.adminId;
+      const acts = souAdmin && !ehEu && !esp ? `<div class="acts">${!j.bot ? `<button data-adm="${j.id}" title="Tornar admin" aria-label="Tornar ${esc(j.nome)} admin"><svg viewBox="0 0 15 12" width="14" height="12"><path d="M1 10.5 0 2l4 3.5L7.5 0 11 5.5 15 2l-1 8.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>` : ''}<button class="x" data-exp="${j.id}" title="Remover" aria-label="Remover ${esc(j.nome)}">×</button></div>` : '';
+      return `<div class="tec-c${ehEu ? ' eu' : ''}">${distintivo(j.escudo)}
+        <div class="info"><div class="nm">${esc(j.nome)}${ehAdm ? COROA : ''}${ehEu ? '<small>VOCÊ</small>' : ''}</div><div class="clube">${c ? esc(c.nome) : 'sem clube'}${j.bot ? ', bot' : ''}</div></div>
+        <span class="st ${j.pronto ? 'ok' : 'esp'}">${j.pronto ? 'Pronto' : 'Aguardando'}</span>${acts}</div>`;
     });
-    for (let i = s.jogadores.length; i < s.max; i++) tecs.push('<div class="tec vaga"><div class="ava"></div>Vaga livre</div>');
-    q('#lbTecs').innerHTML = tecs.join('');
+    if (souAdmin && s.jogadores.length < s.max) cards.push('<button class="tec-c add" id="lAddBot">+ Adicionar bot</button>');
+    for (let i = cards.length; i < s.max; i++) cards.push('<div class="tec-c vaga">Vaga livre</div>');
+    q('#lbTecs').innerHTML = cards.join('');
+    q('#lbCount2').textContent = `${s.jogadores.length}/${s.max}`;
     q('#lbTecs').querySelectorAll('[data-exp]').forEach(b => b.onclick = () => acao(() => Salas.expulsar(s.code, b.dataset.exp)));
     q('#lbTecs').querySelectorAll('[data-adm]').forEach(b => b.onclick = () => acao(() => Salas.passarAdmin(s.code, b.dataset.adm), 'Pronto, agora ele é o admin.'));
+    const ab = q('#lAddBot'); if (ab) ab.onclick = () => acao(() => Salas.addBot(s.code));
+    if (esp) return;
 
-    const falta = Salas.MIN_TEC - s.jogadores.length;
+    /* escudos */
+    q('#lbEscudos').innerHTML = CLUBES.map(c => {
+      const dono = s.jogadores.find(j => j.escudo === c.id), meu = dono && dono.id === Salas.meuId;
+      return `<button class="esc${meu ? ' meu' : ''}" data-c="${c.id}" ${dono && !meu ? `disabled title="Já é de ${esc(dono.nome)}"` : ''} aria-pressed="${meu}">${distintivo(c.id)}<span>${esc(c.nome)}</span></button>`;
+    }).join('');
+    q('#lbEscudos').querySelectorAll('[data-c]').forEach(b => b.onclick = () => acao(() => Salas.escolherEscudo(s.code, b.dataset.c)));
+
+    /* formação */
+    const tam = s.timeSize || 11, fs = formsDe(tam);
+    const f = FORM[eu.formacao] && FORM[eu.formacao].length === tam ? eu.formacao : fs[0];
+    q('#lbEu').innerHTML = `${distintivo(eu.escudo)}<span>${esc(eu.nome)}</span><small>VOCÊ</small><span class="saldo"><i></i>R$ 100</span>`;
+    const campo = q('#lbPitch');
+    if (!campo.querySelector('svg')) campo.innerHTML = `<svg viewBox="0 0 47 52" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".25"><rect x="1.2" y="1.2" width="44.6" height="49.6"/><line x1="1.2" y1="26" x2="45.8" y2="26"/><circle cx="23.5" cy="26" r="4.5"/><rect x="15.5" y="1.2" width="16" height="7"/><rect x="15.5" y="43.8" width="16" height="7"/></svg><span class="cnt"></span>`;
+    const atuais = [...campo.querySelectorAll('.slot')];
+    FORM[f].forEach(([pos, x, y], i) => {
+      let el = atuais[i];
+      if (!el) { el = document.createElement('div'); el.className = 'slot'; el.innerHTML = '<i>+</i><b></b>'; campo.appendChild(el); }
+      el.style.left = x + '%'; el.style.top = y + '%'; el.querySelector('b').textContent = rotulo(pos, x, y);
+    });
+    atuais.slice(FORM[f].length).forEach(el => el.remove());
+    campo.querySelector('.cnt').textContent = `0/${tam}`;
+    q('#lbForms').innerHTML = fs.map(k => `<button class="${k === f ? 'act' : ''}" data-f="${k}">${formNome(k)}${FORM_APELIDO[k] ? `<small>${FORM_APELIDO[k]}</small>` : ''}</button>`).join('');
+    q('#lbForms').querySelectorAll('[data-f]').forEach(b => b.onclick = () => acao(() => Salas.setFormacao(s.code, b.dataset.f)));
+
+    /* cartão da nota: pronto e começar */
+    const lotes = Salas.lotes(s);
+    q('#lbNotaTxt').textContent = `Dê lances nos jogadores e monte um time de ${tam === 5 ? 'cinco: um goleiro e quatro na linha' : 'onze: um goleiro e dez na linha'}. Gaste bem: dinheiro parado não vira Ficha.`;
+    q('#lbChips').innerHTML = [`${tam} em campo`, `${lotes} lotes`, `${s.tempo} segundos por lote`, FORMATOS[s.formato] || '', s.janelas ? `${s.janelas} janela${s.janelas > 1 ? 's' : ''} de mercado` : 'sem mercado', s.overallVisivel === false ? 'overall escondido' : '']
+      .filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+    const prontos = s.jogadores.filter(j => j.pronto).length, faltam = s.jogadores.filter(j => !j.pronto);
+    const poucos = Salas.MIN_TEC - s.jogadores.length;
+    q('#lbProntos').textContent = `${prontos} de ${s.jogadores.length} prontos`;
+    const bp = q('#lbPronto');
+    bp.textContent = eu.pronto ? 'Pronto. Toque pra desfazer' : 'Estou pronto';
+    bp.classList.toggle('feito', eu.pronto);
+    bp.onclick = () => acao(() => Salas.setPronto(s.code, !eu.pronto));
+    const bs = q('#lbStart');
+    bs.style.display = souAdmin ? '' : 'none';
+    bs.disabled = !!faltam.length || poucos > 0;
+    bs.onclick = () => acao(() => Salas.iniciar(s.code));
+    q('#lbFalta').textContent = poucos > 0 ? `Faltam ${poucos} técnico${poucos > 1 ? 's' : ''} pra chegar no mínimo de ${Salas.MIN_TEC}. Dá pra completar com bots.`
+      : faltam.length ? `Falta confirmar: ${faltam.map(j => j.nome).join(', ')}.`
+      : souAdmin ? 'Todo mundo pronto. Pode começar.' : `Todo mundo pronto. Esperando ${adm ? adm.nome : 'o admin'} começar o leilão.`;
+
+    /* sala e clube (só o admin altera) */
+    const dis = souAdmin ? '' : 'disabled';
+    q('#lbCfg').innerHTML = `
+      <div class="campo"><span>Formato do campeonato</span><div class="lista-fmt" id="cFmt">${[['corridos', 'Todo mundo enfrenta todo mundo. Quem somar mais pontos leva a taça.'], ['mata', 'Perdeu, está fora. Empatou, prorrogação com gol de ouro.'], ['ambos', 'Primeiro a tabela, depois os 4 melhores no mata-mata.']]
+        .map(([v, d]) => `<button data-v="${v}" class="${s.formato === v ? 'act' : ''}" ${dis}><b>${FORMATOS[v]}</b><small>${d}</small></button>`).join('')}</div></div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="campo"><span>Tamanho do time</span><div class="seg" id="cTam"><button data-v="5" ${dis}>5 em campo</button><button data-v="11" ${dis}>11 em campo</button></div></div>
+        <div class="campo"><span>Quem pode entrar</span><div class="seg" id="cVis"><button data-v="true" ${dis}>Pública</button><button data-v="false" ${dis}>Privada</button></div></div>
+        <div class="campo"><span>Tempo por lote</span><div class="seg seg3" id="cTempo"><button data-v="10" ${dis}>10 s</button><button data-v="15" ${dis}>15 s</button><button data-v="20" ${dis}>20 s</button></div></div>
+        <div class="campo"><span>Máximo de técnicos</span><div class="range"><input type="range" id="cMax" min="5" max="20" value="${s.max}" ${dis} aria-label="Máximo de técnicos"><b id="cMaxV">${s.max}</b></div></div>
+        ${souAdmin ? `<div class="acoes-bot"><button class="bt peq" id="cComp" ${poucos <= 0 ? 'disabled' : ''}>Completar com bots</button></div>` : `<p class="hint">Só ${esc(adm ? adm.nome : 'o admin')} pode mudar essas opções.</p>`}
+      </div>`;
+    const marca = (id, val) => q(id).querySelectorAll('button').forEach(b => b.classList.toggle('act', b.dataset.v === String(val)));
+    marca('#cFmt', s.formato); marca('#cTam', tam); marca('#cVis', s.publica); marca('#cTempo', s.tempo);
     if (souAdmin) {
-      q('#lbCfg').innerHTML = `
-        <div class="campo"><span>Quem pode entrar</span><div class="seg" id="lVis"><button data-v="true">Pública<small>Na lista de salas</small></button><button data-v="false">Privada<small>Só com código</small></button></div></div>
-        <div class="campo"><span>Máximo de técnicos</span><div class="range"><input type="range" id="lMax" min="5" max="20" value="${s.max}" aria-label="Máximo de técnicos"><b id="lMaxV">${s.max}</b></div></div>
-        <div class="campo"><span>Tempo por lote</span><div class="seg seg3" id="lTempo"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt peq" id="lBot" ${s.jogadores.length >= s.max ? 'disabled' : ''}>Adicionar bot</button><button class="bt peq" id="lComp" ${falta <= 0 ? 'disabled' : ''}>Completar com bots</button></div>
-        ${falta > 0 ? `<p class="falta">Faltam ${falta} técnico${falta > 1 ? 's' : ''} pra começar. O mínimo é ${Salas.MIN_TEC}.</p>` : ''}
-        <button class="bt azul cheio" id="lStart" ${falta > 0 ? 'disabled' : ''}>Iniciar partida</button>`;
-      const segm = (el, val, f) => el.querySelectorAll('button').forEach(b => { b.classList.toggle('act', b.dataset.v === String(val)); b.onclick = () => f(b.dataset.v); });
-      segm(q('#lVis'), s.publica, v => acao(() => Salas.configurar(s.code, { publica: v === 'true' })));
-      segm(q('#lTempo'), s.tempo, v => acao(() => Salas.configurar(s.code, { tempo: +v })));
-      q('#lMax').oninput = e => q('#lMaxV').textContent = e.target.value;
-      q('#lMax').onchange = e => acao(() => Salas.configurar(s.code, { max: +e.target.value }));
-      q('#lBot').onclick = () => acao(() => Salas.addBot(s.code));
-      q('#lComp').onclick = () => acao(() => Salas.completarComBots(s.code));
-      q('#lStart').onclick = () => acao(() => Salas.iniciar(s.code));
-    } else {
-      const adm = s.jogadores.find(j => j.id === s.adminId);
-      q('#lbCfg').innerHTML = `<div><div class="cfg-ro"><span>Admin</span><b>${esc(adm ? adm.nome : '—')}</b></div>
-        <div class="cfg-ro"><span>Quem pode entrar</span><b>${s.publica ? 'Qualquer um' : 'Só com código'}</b></div>
-        <div class="cfg-ro"><span>Máximo de técnicos</span><b>${s.max}</b></div>
-        <div class="cfg-ro"><span>Tempo por lote</span><b>${s.tempo} s</b></div></div>
-        <div class="aguardando"><i></i>Esperando ${esc(adm ? adm.nome : 'o admin')} iniciar a partida</div>`;
+      q('#cFmt').querySelectorAll('button').forEach(b => b.onclick = () => acao(() => Salas.configurar(s.code, { formato: b.dataset.v })));
+      q('#cTam').querySelectorAll('button').forEach(b => b.onclick = () => { const v = +b.dataset.v; if (v !== tam) acao(() => Salas.configurar(s.code, { timeSize: v, poolPorTec: v === 5 ? 7 : 12, formacao: formsDe(v)[0] }), 'Tamanho mudou: todo mundo precisa confirmar de novo.'); });
+      q('#cVis').querySelectorAll('button').forEach(b => b.onclick = () => acao(() => Salas.configurar(s.code, { publica: b.dataset.v === 'true' })));
+      q('#cTempo').querySelectorAll('button').forEach(b => b.onclick = () => acao(() => Salas.configurar(s.code, { tempo: +b.dataset.v })));
+      q('#cMax').oninput = e => q('#cMaxV').textContent = e.target.value;
+      q('#cMax').onchange = e => acao(() => Salas.configurar(s.code, { max: +e.target.value }));
+      q('#cComp').onclick = () => acao(() => Salas.completarComBots(s.code));
     }
-  }
-  function renderEspectador(s) {
-    q('#lbNome').textContent = s.nome;
-    q('#lbSub').innerHTML = '<span class="tag">Espectador</span> Você está assistindo esta sala.';
-    q('#lbCode').textContent = s.code;
-    q('#lbCount').textContent = `${s.jogadores.length} jogando, ${s.espectadores.length} assistindo`;
-    q('#lbTecs').innerHTML = s.jogadores.map(j => `<div class="tec"><div class="ava" style="background:${j.bot ? '#6b7a70' : cor(j.nome)}">${esc(ini(j.nome))}</div>
-      <div><div class="nm">${esc(j.nome)}</div><div class="tg">${j.id === s.adminId ? '<span class="adm">Admin</span>' : j.bot ? 'bot' : 'técnico'}</div></div></div>`).join('');
-    q('#lbCfg').innerHTML = `<div class="espec"><h3>${s.status === 'em_jogo' ? 'Campeonato em andamento' : 'Esperando o início'}</h3>
-      <p>Como espectador, você acompanha a sala, mas não dá lance nem escala time. A transmissão ao vivo das partidas chega junto com o modo online.</p></div>`;
   }
   async function acao(fn, ok) { try { await fn(); if (ok) aviso(ok); } catch (e) { aviso(e.message); renderLobby(); } }
   const copiar = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => aviso(msg), () => aviso(txt));
-  q('#lbCopy').onclick = () => copiar(st.sala, 'Código copiado!');
-  q('#lbLink').onclick = () => copiar(`${location.origin}${location.pathname}#/entrar/${st.sala}`, 'Link de convite copiado!');
+  const convite = () => `${location.origin}${location.pathname}#/entrar/${st.sala}`;
+  q('#lbEye').onclick = () => { mostrarCodigo = !mostrarCodigo; renderLobby(); };
+  q('#lbCopy').onclick = () => copiar(st.sala, 'Código copiado.');
+  q('#lbLink').onclick = () => copiar(convite(), 'Convite copiado. É só colar no grupo.');
+  q('#lbShare').onclick = () => navigator.share
+    ? navigator.share({ title: 'Bora pro leilão', text: `Entra na minha sala. Código: ${st.sala}`, url: convite() }).catch(() => {})
+    : copiar(convite(), 'Convite copiado. É só colar no grupo.');
 
   async function sairDaSala() {
     if (st.sala) await Salas.sair(st.sala);
