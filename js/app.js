@@ -1,4 +1,5 @@
-const VAGAS=11, RESERVA_PRECO=1, RESERVA_OVR=62, TEMPO=20, CRAQUE_OVR=83;
+const VAGAS=11, RESERVA_PRECO=1, RESERVA_OVR=62, CRAQUE_OVR=83;
+let TEMPO=20; // vem da configuração da sala
 
 /* Penalidade fora da posição: PEN[origem][destino] = pontos perdidos */
 const POS=['GOL','LAT','ZAG','VOL','MEI','PON','ATA'];
@@ -91,11 +92,6 @@ const myCount=()=>A.lineup.filter(s=>s.p).length+A.bench.length;
 const maxBid=(saldo,count)=>saldo-(VAGAS-count-1)*RESERVA_PRECO;
 let tick,botT=[];
 const P={step:0};
-
-/* ---------- lobby ---------- */
-function lobbyInfo(){const n=+$('#rng').value;$('#nTec').textContent=n;
-  $('#poolInfo').innerHTML=`Numa sala real com ${n} técnicos, o leilão teria cerca de <b>${poolSize(n)} jogadores</b> (${n} × 11 + margem). Nesta demo são só os ${JOGADORES.length} jogadores de teste.`;}
-$('#rng').oninput=lobbyInfo; lobbyInfo();
 
 /* ---------- leilão ---------- */
 function renderSide(){
@@ -219,12 +215,18 @@ function fillMyReserves(){
   A.lineup.forEach(s=>{if(!s.p&&n>0){s.p={nome:'Reserva '+s.pos,pos:s.pos,ovr:RESERVA_OVR,cor:'#3a4a42',reserve:true};n--;}});
   A.reservesPending=n;
 }
-$('#startA').onclick=()=>{
-  A.nTec=+$('#rng').value;
-  A.bots=shuffle(BOTNAMES).slice(0,A.nTec-1).map((n,i)=>({id:'b'+i,name:'Bot '+n,saldo:100,gasto:0,stars:[],agg:rnd(.7,1.15)}));
+/* chamada pela sala (js/telas.js) quando o admin inicia a partida.
+   Nesta versão local, os outros técnicos da sala são simulados pelo navegador. */
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function iniciarPartida(sala){
+  TEMPO=sala.tempo||20;
+  const outros=sala.jogadores.filter(j=>j.id!==Salas.meuId);
+  A.nTec=sala.jogadores.length;
+  A.bots=outros.map((j,i)=>({id:'b'+i,name:escH(j.nome.replace(/^Bot /,''))+(j.bot?'':' (simulado)'),saldo:100,gasto:0,stars:[],agg:rnd(.7,1.15)}));
   A.lots=ordemLeilao(JOGADORES); A.unsold=[];
-  $('#ov').classList.add('hide'); startLot();
-};
+  $('#secs').textContent=TEMPO.toFixed(1)+'s';
+  setTimeout(startLot,600);
+}
 
 /* ---------- campinho: escalação manual ---------- */
 let locked=false;

@@ -6,7 +6,19 @@ Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100p
 - **Proteger & Atacar (estilo PES):** a cada janela, você protege 1 jogador seu (grátis) e ataca 1 do rival (1 Ficha), às cegas. Se o ataque acertar, acontece uma troca forçada por um jogador da mesma posição.
 - **Escalação livre:** você decide onde cada jogador atua, mas fora da posição de origem o overall cai.
 
-> Status: **protótipo de conceito** (front-end puro, contra bots). Multiplayer e banco de dados ainda não existem.
+> Status: **protótipo** (front-end puro). As salas já funcionam entre abas do mesmo navegador. O multiplayer entre computadores chega com o banco de dados.
+
+## Fluxo
+
+1. **Início:** Criar sala • Entrar numa sala aberta (com contador) • Entrar com código • Como funciona.
+2. **Criar sala:** nome, pública ou privada, de 5 a 20 técnicos, tempo por lote (10/15/20 s). Quem cria é o 👑 **admin**.
+3. **Entrar com código:** nome do técnico + código de 6 caracteres. Também dá pra entrar pelo link de convite (`?sala=CÓDIGO`). Se o campeonato já começou, a pessoa entra como **espectador**.
+4. **Sala de espera (lobby):** código grande com botões de copiar código e link, lista de técnicos e vagas.
+   - O admin configura a sala, adiciona bots ou completa com bots, remove técnicos (quem foi removido não volta), passa a coroa e inicia a partida.
+   - Se o admin sair, a coroa passa pro próximo técnico humano.
+5. **Partida:** leilão → escalação → Proteger & Atacar.
+
+**Testar o multiplayer local:** abra o jogo em duas abas. Crie a sala numa delas e, na outra, entre com o código (ou cole o link de convite).
 
 ## Como rodar
 
@@ -19,9 +31,12 @@ npx serve .
 ## Estrutura
 
 ```
-index.html          página e layout
-css/style.css       estilos
+index.html          telas: início, salas abertas, criar sala, lobby, jogo e modais
+css/style.css       estilos da partida (tema escuro)
+css/telas.css       estilos de início, salas e lobby (tema claro)
 js/dados.js         lista de jogadores (vai vir do banco de dados)
+js/salas.js         criar/entrar/sair/admin. Hoje usa o localStorage, depois vira Supabase
+js/telas.js         navegação e interface das telas
 js/app.js           regras: leilão, escalação, proteger & atacar
 assets/fotos/       fotos dos jogadores
 ```
@@ -52,10 +67,12 @@ assets/fotos/       fotos dos jogadores
 
 ## Próximos passos (banco de dados e multiplayer)
 
-1. Criar as tabelas `jogadores`, `salas`, `tecnicos`, `lances` e `elencos`.
+1. Criar as tabelas `jogadores`, `salas`, `tecnicos`, `lances` e `elencos`. Reescrever **só** o `js/salas.js` usando o Supabase (as telas não mudam).
 2. Trocar a lista de `js/dados.js` por uma consulta ao banco.
 3. Leilão em tempo real (ex.: Supabase Realtime ou Node.js + Socket.IO).
 4. **Segurança:** todo lance, compra e ataque é validado no servidor. O navegador nunca decide saldo, Fichas nem vencedor do lote.
+   As ações de admin (remover, configurar, iniciar) e a entrada por código também precisam ser checadas no servidor, por exemplo com Row Level Security no Supabase. Hoje essa checagem só existe no navegador.
+5. Presença online, pra remover técnicos que fecharam a aba, e transmissão ao vivo pros espectadores.
 
 ## Sobre as fotos
 

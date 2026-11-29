@@ -1,0 +1,172 @@
+/* =====================================================================
+   SALAS: criar, listar, entrar, sair, admin
+   ---------------------------------------------------------------------
+   Versão LOCAL: as salas ficam no localStorage do navegador.
+   Dá para testar com várias abas do mesmo navegador (cada aba é um
+   técnico diferente), mas NÃO entre computadores diferentes.
+
+   Quando o banco de dados entrar (ex.: Supabase), só ESTE arquivo
+   muda: as telas usam apenas as funções do objeto `Salas` abaixo.
+   Importante: no servidor, toda ação de admin (expulsar, configurar,
+   iniciar) e toda entrada por código precisa ser validada lá também.
+   ===================================================================== */
+const Salas = (() => {
+  const KEY = 'mfc_salas_v1';
+  const MIN_TEC = 5, MAX_TEC = 20;
+  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem 0/O e 1/I pra não confundir
+  const BOTS = ['Tigrão','Raposinha','Fogão FC','Galo Doido','Urubu Rei','Peixe Bom','Verdão Raiz','Colorado','Tricolor','Leão da Ilha','Furacão','Coxa','Bugre','Vovô','Dragão','Papão','Timbu','Macaca','Tubarão','Azulão'];
+
+  // cada aba = um técnico (id no sessionStorage)
+  const meuId = (() => {
+    let id = sessionStorage.getItem('mfc_id');
+    if (!id) { id = 'u_' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('mfc_id', id); }
+    return id;
+  })();
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = d => localStorage.setItem(KEY, JSON.stringify(d));
+  const listeners = new Set();
+  const emit = () => listeners.forEach(f => f());
+  window.addEventListener('storage', e => { if (e.key === KEY) emit(); });
+
+  function limpar(d) {
+    const agora = Date.now();
+    for (const c in d) {
+      const s = d[c];
+      if (!s.jogadores.some(j => !j.bot) || agora - s.atualizada > 3 * 3600e3) delete d[c];
+    }
+  }
+  function mutate(fn) {
+    const d = load();
+    const r = fn(d);          // se der erro aqui, nada é salvo
+    limpar(d); save(d); emit();
+    return r;
+  }
+  function novoCodigo(d) {
+    let c;
+    do { c = Array.from({ length: 6 }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join(''); } while (d[c]);
+    return c;
+  }
+  function pegar(d, code) {
+    const s = d[(code || '').toUpperCase().trim()];
+    if (!s) throw new Error('Sala não encontrada. Confira o código.');
+    return s;
+  }
+  function exigirAdmin(s) { if (s.adminId !== meuId) throw new Error('Só o admin da sala pode fazer isso.'); }
+  function nomeUnico(s, nome) {
+    let n = nome, k = 2;
+    const todos = [...s.jogadores, ...s.espectadores];
+    while (todos.some(j => j.nome.toLowerCase() === n.toLowerCase())) n = `${nome} ${k++}`;
+    return n;
+  }
+  const toque = s => { s.atualizada = Date.now(); };
+
+  return {
+    meuId, MIN_TEC, MAX_TEC,
+    onChange(f) { listeners.add(f); return () => listeners.delete(f); },
+
+    async criar({ nome, publica, max, tempo, apelido }) {
+      return mutate(d => {
+        const code = novoCodigo(d);
+        d[code] = {
+          code, nome, publica, max: Math.min(MAX_TEC, Math.max(MIN_TEC, max)), tempo,
+          adminId: meuId, status: 'aguardando', criada: Date.now(), atualizada: Date.now(),
+          expulsos: [], espectadores: [], jogadores: [{ id: meuId, nome: apelido, bot: false }]
+        };
+        return d[code];
+      });
+    },
+
+    async publicas() {
+      const d = load(); limpar(d);
+      return Object.values(d).filter(s => s.publica && s.status === 'aguardando').sort((a, b) => b.criada - a.criada);
+    },
+
+    souEspectador(s) { return !!s && s.espectadores.some(j => j.id === meuId); },
+
+    async obter(code) { return load()[(code || '').toUpperCase()] || null; },
+
+    async entrar(code, apelido) {
+      return mutate(d => {
+        const s = pegar(d, code);
+        if (s.jogadores.some(j => j.id === meuId) || s.espectadores.some(j => j.id === meuId)) return s;
+        if (s.expulsos.includes(meuId)) throw new Error('Você foi removido desta sala pelo admin.');
+        if (s.status !== 'aguardando') {          // campeonato já começou: entra como espectador
+          s.espectadores.push({ id: meuId, nome: nomeUnico(s, apelido) }); toque(s);
+          return s;
+        }
+        if (s.jogadores.length >= s.max) throw new Error('A sala está cheia.');
+        s.jogadores.push({ id: meuId, nome: nomeUnico(s, apelido), bot: false }); toque(s);
+        return s;
+      });
+    },
+
+    async sair(code) {
+      return mutate(d => {
+        const s = d[code]; if (!s) return;
+        s.jogadores = s.jogadores.filter(j => j.id !== meuId);
+        s.espectadores = s.espectadores.filter(j => j.id !== meuId);
+        if (s.adminId === meuId) {               // admin saiu: passa a coroa pro próximo humano
+          const prox = s.jogadores.find(j => !j.bot);
+          if (prox) s.adminId = prox.id; else delete d[code];
+        }
+        if (d[code]) toque(s);
+      });
+    },
+
+    async expulsar(code, id) {
+      return mutate(d => {
+        const s = pegar(d, code); exigirAdmin(s);
+        if (id === meuId) throw new Error('O admin não pode se expulsar.');
+        const j = s.jogadores.find(x => x.id === id);
+        s.jogadores = s.jogadores.filter(x => x.id !== id);
+        if (j && !j.bot) s.expulsos.push(id);
+        toque(s);
+      });
+    },
+
+    async addBot(code) {
+      return mutate(d => {
+        const s = pegar(d, code); exigirAdmin(s);
+        if (s.jogadores.length >= s.max) throw new Error('A sala já está cheia.');
+        const usados = new Set(s.jogadores.map(j => j.nome));
+        const nome = 'Bot ' + (BOTS.find(b => !usados.has('Bot ' + b)) || 'Extra ' + s.jogadores.length);
+        s.jogadores.push({ id: 'bot_' + Math.random().toString(36).slice(2, 8), nome, bot: true }); toque(s);
+      });
+    },
+
+    async completarComBots(code) {
+      const s = await this.obter(code);
+      const falta = Math.max(0, MIN_TEC - s.jogadores.length);
+      for (let i = 0; i < falta; i++) await this.addBot(code);
+    },
+
+    async configurar(code, patch) {
+      return mutate(d => {
+        const s = pegar(d, code); exigirAdmin(s);
+        if (patch.max !== undefined) {
+          if (patch.max < s.jogadores.length) throw new Error(`Já tem ${s.jogadores.length} técnicos na sala.`);
+          patch.max = Math.min(MAX_TEC, Math.max(MIN_TEC, patch.max));
+        }
+        Object.assign(s, patch); toque(s);
+      });
+    },
+
+    async passarAdmin(code, id) {
+      return mutate(d => {
+        const s = pegar(d, code); exigirAdmin(s);
+        const j = s.jogadores.find(x => x.id === id);
+        if (!j || j.bot) throw new Error('Escolha um técnico humano.');
+        s.adminId = id; toque(s);
+      });
+    },
+
+    async iniciar(code) {
+      return mutate(d => {
+        const s = pegar(d, code); exigirAdmin(s);
+        if (s.jogadores.length < MIN_TEC) throw new Error(`Precisa de pelo menos ${MIN_TEC} técnicos (pode completar com bots).`);
+        s.status = 'em_jogo'; toque(s);
+      });
+    },
+  };
+})();
