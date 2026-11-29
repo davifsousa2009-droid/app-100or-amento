@@ -3,191 +3,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Martelo FC — leilão de craques</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/telas.css">
+<title>Martelo FC — leilão de jogadores com os amigos</title>
+<meta name="description" content="Cada técnico com R$ 100. Leilão de jogadores ao vivo, escalação livre e uma janela pra proteger os seus e tirar os dos outros.">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
 </head>
-<body class="tema-claro">
-<nav><div class="wrap"><div class="logo">🔨 MARTELO <b>FC</b></div><div class="navinfo" id="navInfo"></div></div></nav>
+<body>
+
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="#/" aria-label="Martelo FC, início">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="15" height="9" rx="2" transform="rotate(-35 12 10)" fill="var(--blue)"/><rect x="13" y="13" width="4" height="16" rx="2" transform="rotate(-35 15 21)" fill="var(--ink)"/><rect x="3" y="27" width="16" height="3" rx="1.5" fill="var(--ink)"/></svg>
+    <span>Martelo <b>FC</b></span>
+  </a>
+  <div class="navinfo" id="navInfo"></div>
+</div></header>
 
 <!-- ============ INÍCIO ============ -->
-<main class="tela light" id="tela-inicio"><div class="wrap inicio">
-  <h1>R$ 100 no bolso.<br><em>Onze</em> vagas no time.</h1>
-  <p class="sub">Leilão ao vivo com a galera. Gaste bem pra ganhar Fichas, proteja seus craques e roube os dos rivais.</p>
-  <div class="acoes">
-    <button class="lb dark" id="btCriar">＋ Criar sala</button>
-    <button class="lb" id="btAbertas">→ Entrar numa sala aberta <span class="count" id="cntAbertas">0</span></button>
-    <button class="lb" id="btCodigo">🔒 Entrar com código</button>
-    <button class="lb" id="btComo">？ Como funciona</button>
-  </div>
-  <div class="jogando" id="jogando"></div>
-  <div class="destaques">
-    <div class="dq"><div class="e">🪙</div><b>Gastar dá Fichas</b><span>Mais de R$ 50 = 1 Ficha. R$ 95 ou mais = 2</span></div>
-    <div class="dq"><div class="e">🛡️</div><b>Proteja 1, ataque 1</b><span>Igual ao PES, às cegas, a cada janela</span></div>
-    <div class="dq"><div class="e">📋</div><b>Você escala</b><span>Fora da posição, o overall cai</span></div>
-    <div class="dq"><div class="e">👥</div><b>5 a 20 técnicos</b><span>Sala pública ou privada com código</span></div>
-  </div>
-</div>
-<div class="wrap crie" id="crie"><h2>Crie a sua sala</h2><div class="camps" id="camps"></div></div>
+<main class="tela" id="tela-inicio">
+  <section class="wrap hero">
+    <div class="hero-txt">
+      <h1>Cada um com R$&nbsp;100. Monte o time no leilão.</h1>
+      <p class="lead-in">Leilão de jogadores ao vivo com os amigos. Quem gasta bem ganha Fichas pra proteger os seus craques e tirar os dos outros.</p>
+      <div class="acoes">
+        <button class="bt azul" id="btCriar">Criar sala</button>
+        <button class="bt" id="btAbertas">Salas abertas <span class="pill" id="cntAbertas">0</span></button>
+        <button class="bt" id="btCodigo">Entrar com código</button>
+        <button class="bt-link" id="btComo">Como funciona</button>
+      </div>
+      <p class="jogando" id="jogando"></p>
+    </div>
+
+    <figure class="prancheta" aria-label="Prancheta mostrando o jogo: leilão, escalação e ataque">
+      <svg viewBox="0 0 420 470" role="img">
+        <rect x="6" y="6" width="408" height="458" rx="14" fill="#fff" stroke="var(--line2)" stroke-width="2"/>
+        <rect x="160" y="0" width="100" height="22" rx="6" fill="var(--ink)"/>
+        <g fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linecap="round" opacity=".55">
+          <rect x="40" y="48" width="340" height="380" rx="3"/>
+          <line x1="40" y1="238" x2="380" y2="238"/>
+          <circle cx="210" cy="238" r="42"/>
+          <rect x="135" y="48" width="150" height="58"/>
+          <rect x="135" y="370" width="150" height="58"/>
+        </g>
+        <g class="tracos" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path class="t1" d="M330 70 C 300 120, 250 130, 222 168" stroke="var(--red)" stroke-width="3.5"/>
+          <path class="t1" d="M214 160 l10 10 l4 -14" stroke="var(--red)" stroke-width="3.5"/>
+          <path class="t2" d="M124 300 C 128 268, 152 252, 186 250" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 7"/>
+          <path class="t3" d="M300 300 q 28 -10 34 20 q 6 30 -26 28 q -26 -2 -20 -30" stroke="var(--blue)" stroke-width="3"/>
+        </g>
+        <g class="imas">
+          <g><circle cx="210" cy="402" r="17" fill="var(--ink)"/><text x="210" y="408" text-anchor="middle">GO</text></g>
+          <g><circle cx="120" cy="320" r="17" fill="var(--blue)"/><text x="120" y="326" text-anchor="middle">ZG</text></g>
+          <g><circle cx="300" cy="320" r="17" fill="var(--blue)"/><text x="300" y="326" text-anchor="middle">ZG</text></g>
+          <g><circle cx="210" cy="250" r="17" fill="var(--blue)"/><text x="210" y="256" text-anchor="middle">MC</text></g>
+          <g><circle cx="210" cy="176" r="17" fill="var(--yellow)"/><text x="210" y="182" text-anchor="middle" fill="var(--ink)">9</text></g>
+          <g><circle cx="340" cy="64" r="15" fill="var(--red)"/><text x="340" y="69" text-anchor="middle">?</text></g>
+        </g>
+        <g class="notas" font-family="Caveat, cursive" font-size="25" fill="var(--ink)">
+          <text x="250" y="148" fill="var(--red)">rouba esse!</text>
+          <text x="150" y="300">escalo onde quiser</text>
+          <text x="262" y="392" fill="var(--blue)">protegido</text>
+          <text x="52" y="148" font-size="22" fill="var(--ink2)">paguei R$ 31</text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="wrap camps-sec" id="crie">
+    <h2>Escolha o campeonato</h2>
+    <div class="camps" id="camps"></div>
+  </section>
+
+  <section class="wrap regras-casa">
+    <h2>Regras da casa</h2>
+    <dl>
+      <div><dt>Fichas</dt><dd>Gastou mais de R$ 50 no leilão, ganha uma Ficha. Gastou R$ 95 ou mais, ganha duas. Guardar dinheiro pro fim não compensa.</dd></div>
+      <div><dt>Proteger e atacar</dt><dd>Como no PES: cada técnico protege um jogador e usa uma Ficha pra tentar tirar um do rival. As escolhas são às cegas.</dd></div>
+      <div><dt>Escalação livre</dt><dd>Você decide onde cada um joga. Lateral na zaga até vai, mas atacante no gol perde muito overall.</dd></div>
+      <div><dt>Lance inicial justo</dt><dd>Cada jogador abre com um preço próprio, que leva em conta o overall e o tamanho do nome.</dd></div>
+      <div><dt>Sem decoreba</dt><dd>Os lotes saem em ordem aleatória, com os craques espalhados no meio dos mais baratos.</dd></div>
+      <div><dt>Ninguém fica pra trás</dt><dd>Jogador que ninguém comprou vai pra um time incompleto. Quem fecha o elenco sai do leilão.</dd></div>
+    </dl>
+  </section>
+
+  <footer class="wrap rodape">Martelo FC é um projeto em construção. Ideias e bugs são bem-vindos.</footer>
 </main>
 
 <!-- ============ SALAS ABERTAS ============ -->
-<main class="tela light" id="tela-abertas"><div class="wrap">
-  <div class="thead"><div><button class="voltar" data-voltar>← Voltar</button><h2>Salas abertas</h2><p>Salas públicas esperando técnicos. Não precisa de código.</p></div>
-  <div style="display:flex;gap:8px"><button class="lb sm" id="btAtualizar">↻ Atualizar</button><button class="lb dark sm" id="btCriar2">＋ Criar sala</button></div></div>
-  <div class="salas" id="listaSalas"></div>
+<main class="tela" id="tela-abertas"><div class="wrap pagina">
+  <button class="voltar" data-voltar>Voltar</button>
+  <div class="pag-topo">
+    <div><h1>Salas abertas</h1><p>Salas públicas esperando técnicos. Pra entrar, não precisa de código.</p></div>
+    <div class="pag-acoes"><button class="bt" id="btAtualizar">Atualizar</button><button class="bt azul" id="btCriar2">Criar sala</button></div>
+  </div>
+  <div class="lista-salas" id="listaSalas"></div>
 </div></main>
 
 <!-- ============ MONTE SUA SALA ============ -->
-<main class="tela light" id="tela-criar"><div class="wrap monte">
-  <div class="thead"><div><button class="voltar" data-voltar>← Voltar</button><h2>Monte sua sala</h2>
-  <p>Você é o 👑 admin: escolhe o campeonato, o formato e quem entra. Visibilidade, vagas e tempo ainda podem mudar no lobby.</p></div></div>
+<main class="tela" id="tela-criar"><div class="wrap pagina monte">
+  <button class="voltar" data-voltar>Voltar</button>
+  <div class="pag-topo"><div><h1>Monte sua sala</h1><p>Você vai ser o admin. Visibilidade, vagas e tempo por lote ainda podem mudar no lobby.</p></div></div>
 
-  <div class="blk"><h4>Seu nome de técnico</h4><input class="inp2" id="mNome" maxlength="16" placeholder="ex.: Professor Ramalho" style="max-width:380px"></div>
-  <div class="blk"><h4>Nome da sala</h4><input class="inp2" id="mSala" maxlength="30" placeholder="ex.: Resenha da turma" style="max-width:380px"></div>
-  <div class="blk"><h4>Campeonato</h4><div class="pick2" id="mCamp"></div></div>
-  <div class="blk"><h4>Tamanho do time</h4><div class="pick2" id="mSize"></div></div>
-  <div class="blk"><h4>Formato</h4><div class="pick3" id="mFormato"></div></div>
-  <div class="blk"><h4>Técnicos na sala</h4><div class="stepper" id="mTec"></div><div class="ajuda" id="mTecH"></div></div>
-  <div class="blk"><h4>Jogadores no pool</h4><div class="stepper" id="mPool"></div><div class="ajuda" id="mPoolH"></div></div>
-  <div class="blk"><h4>Bots de treino</h4><div class="stepper" id="mBots"></div><div class="ajuda" id="mBotsH"></div></div>
-  <div class="blk"><h4>Quem pode entrar</h4><div class="toggle2" id="mVis"></div></div>
-  <div class="blk"><h4>Overall dos jogadores</h4><div class="toggle2" id="mOvr"></div></div>
-  <div class="blk"><h4>Sua formação</h4><div class="formsel"><div><div class="fgrid" id="mForm"></div><div class="ajuda" style="margin-top:8px;font-size:13px;color:var(--ink2)">Dá pra trocar durante o leilão, e você escala cada jogador onde quiser.</div></div><div class="minipitch" id="mPitch"></div></div></div>
-
-  <div class="blk"><h4>Regras do Martelo FC <span class="excl">EXCLUSIVO</span></h4>
-    <div style="font-weight:800;font-size:14px;margin:4px 0 8px">Proteger &amp; Atacar (estilo PES)</div>
-    <div class="toggle2 toggle3" id="mJan"></div>
-    <div style="font-weight:800;font-size:14px;margin:18px 0 8px">Tempo por lote</div>
-    <div class="toggle2 toggle3" id="mTempo"></div>
-    <div class="regras">
-      <div class="regra"><div class="e">🪙</div><div><b>Fichas de Mercado</b><span>Gastou mais de R$ 50: 1 Ficha. R$ 95 ou mais: 2. Guardar dinheiro não compensa.</span></div></div>
-      <div class="regra"><div class="e">📋</div><div><b>Escalação livre</b><span>Você coloca cada jogador onde quiser. Fora da posição, o overall cai.</span></div></div>
-      <div class="regra"><div class="e">🏷️</div><div><b>Lance inicial por status</b><span>Cada jogador abre com um preço próprio (overall + valor de mercado).</span></div></div>
-      <div class="regra"><div class="e">⏱️</div><div><b>Anti-sniper</b><span>Lance nos últimos 3 s devolve tempo pra disputa.</span></div></div>
-      <div class="regra"><div class="e">🎲</div><div><b>Ordem imprevisível</b><span>Lotes aleatórios, com os craques espalhados. Ninguém decora a ordem.</span></div></div>
-      <div class="regra"><div class="e">📦</div><div><b>Ninguém fica pra trás</b><span>Jogador sem comprador vai pra um time incompleto. Time fechado sai do leilão.</span></div></div>
-    </div>
-  </div>
+  <div class="linha"><div class="rot"><h3>Você</h3><p>Como os outros técnicos vão te ver.</p></div>
+    <div class="ctl campos2">
+      <label>Seu nome de técnico<input class="inp" id="mNome" maxlength="16" placeholder="ex.: Professor Ramalho"></label>
+      <label>Nome da sala<input class="inp" id="mSala" maxlength="30" placeholder="ex.: Resenha da turma"></label>
+    </div></div>
+  <div class="linha"><div class="rot"><h3>Campeonato</h3><p>De onde saem os jogadores do leilão.</p></div><div class="ctl"><div class="campsel-lista" id="mCamp"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Tamanho do time</h3><p>Muda quantos lotes vão a leilão.</p></div><div class="ctl"><div class="opcoes2" id="mSize"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Formato</h3><p>Como o campeonato é disputado depois do leilão.</p></div><div class="ctl"><div class="opcoes3" id="mFormato"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Técnicos na sala</h3><p id="mTecH"></p></div><div class="ctl"><div class="stepper" id="mTec"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Jogadores no pool</h3><p>Quantos jogadores entram no leilão pra cada técnico.</p></div><div class="ctl"><div class="stepper" id="mPool"></div><p class="ajuda" id="mPoolH"></p></div></div>
+  <div class="linha"><div class="rot"><h3>Bots de treino</h3><p>Completam a sala e dão lance como gente.</p></div><div class="ctl"><div class="stepper" id="mBots"></div><p class="ajuda" id="mBotsH"></p></div></div>
+  <div class="linha"><div class="rot"><h3>Quem pode entrar</h3></div><div class="ctl"><div class="seg" id="mVis"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Overall dos jogadores</h3></div><div class="ctl"><div class="seg" id="mOvr"></div></div></div>
+  <div class="linha"><div class="rot"><h3>Sua formação</h3><p>Dá pra trocar durante o leilão, e você escala cada jogador onde quiser.</p></div>
+    <div class="ctl formsel"><div class="fgrid" id="mForm"></div><div class="minipitch" id="mPitch"></div></div></div>
+  <div class="linha casa"><div class="rot"><h3>Regras do Martelo</h3><p>O que este jogo tem e os outros não.</p></div>
+    <div class="ctl">
+      <span class="sub-rot">Proteger e atacar</span><div class="seg seg3" id="mJan"></div>
+      <span class="sub-rot">Tempo por lote</span><div class="seg seg3" id="mTempo"></div>
+      <p class="ajuda">Sempre ligados: Fichas por gasto, escalação livre com penalidade, lance inicial por jogador, tempo extra pra lance no fim, ordem aleatória dos lotes.</p>
+    </div></div>
 </div>
-<div class="barra" id="mBarra"><div class="wrap"><div class="res" id="mRes"></div><button class="lb dark" id="mOk">Criar sala →</button></div></div>
+<div class="barra" id="mBarra"><div class="wrap barra-in"><div class="res" id="mRes"></div><button class="bt azul" id="mOk">Criar sala</button></div></div>
 </main>
 
 <!-- ============ LOBBY ============ -->
-<main class="tela light" id="tela-lobby"><div class="wrap">
-  <div class="thead"><div><h2 id="lbNome">Sala</h2><p id="lbSub"></p><div class="lchips" id="lbChips"></div></div></div>
-  <div class="lobbyg">
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="codebox"><div><div class="lbl2">Código da sala</div><div class="code" id="lbCode">------</div></div>
-        <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap"><button class="lb sm" id="lbCopy">Copiar código</button><button class="lb sm" id="lbLink">Copiar link de convite</button></div></div>
-      <div class="painel"><h3>Técnicos <small id="lbCount"></small></h3><div class="tecs" id="lbTecs"></div></div>
+<main class="tela" id="tela-lobby"><div class="wrap pagina">
+  <div class="lobby-topo">
+    <div><h1 id="lbNome">Sala</h1><p id="lbSub"></p><div class="chips-cfg" id="lbChips"></div></div>
+    <div class="placa">
+      <span class="placa-rot">Código da sala</span>
+      <span class="placa-cod" id="lbCode">------</span>
+      <div class="placa-bts"><button id="lbCopy">Copiar código</button><button id="lbLink">Copiar convite</button></div>
     </div>
-    <div class="painel"><h3>Configuração</h3><div class="cfg" id="lbCfg"></div></div>
+  </div>
+  <div class="lobby-g">
+    <section><h2>Técnicos <span class="contagem" id="lbCount"></span></h2><div class="tecs" id="lbTecs"></div></section>
+    <aside class="painel"><h2>Configuração</h2><div class="cfg" id="lbCfg"></div></aside>
   </div>
 </div></main>
 
 <!-- ============ JOGO ============ -->
-<div class="tela" id="tela-jogo">
-<section id="leilao" class="alt"><div class="wrap">
-  <div class="sec-h reveal"><div class="kick">Passo 1</div><h2>Leilão</h2>
-  <p>20 segundos por lote. Um lance nos últimos 3 segundos volta o relógio pra 5. Seu lance máximo sempre deixa R$ 1 pra cada vaga que ainda falta.</p></div>
-  <div class="auction reveal">
+<div class="tela jogo" id="tela-jogo">
+<section id="leilao" class="etapa"><div class="wrap">
+  <div class="etapa-topo"><span class="num">1</span><div><h2>Leilão</h2><p>Um lance nos últimos 3 segundos volta o relógio pra 5. Seu lance máximo deixa R$ 1 guardado pra cada vaga que ainda falta.</p></div></div>
+  <div class="auction">
     <div class="lot">
       <div class="overlay hide" id="ov"><h3>Preparando o leilão…</h3></div>
-      <div class="sold" id="sold">VENDIDO!</div>
+      <div class="sold" id="sold">Vendido</div>
       <div class="lot-head"><span id="lotN">Lote 1/3</span><span id="lotC"></span></div>
       <div class="lot-body">
         <div class="pcard" id="pc"><div class="ph" id="pPh"><div class="ovr">--</div></div><div class="info"><div class="nm" id="pNm">—</div><div class="sub" id="pSub">—</div></div></div>
-        <div style="flex:1;width:100%">
-          <div class="lbl" id="pLbl">Lance inicial</div>
+        <div class="lance">
+          <div class="rot-peq" id="pLbl">Lance inicial</div>
           <div class="price" id="price">R$ 0</div>
           <div class="lead" id="lead">Ninguém deu lance ainda</div>
           <div class="clock" id="clock"><i id="clk"></i></div>
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lead" id="secs">20.0s</span><span class="ext" id="ext">+TEMPO!</span></div>
+          <div class="clock-info"><span id="secs">20.0s</span><span class="ext" id="ext">+ tempo</span></div>
         </div>
       </div>
       <div class="bids" id="bids"></div>
-      <div class="custom"><input type="number" id="cval" placeholder="Digite seu lance (R$)" min="1"><button id="cbtn">Dar lance</button></div>
-      <div class="passed" id="passed">✋ Você passou neste lote</div>
-      <div class="closed" id="closed">🔒 Seu time está fechado. Você não participa mais do leilão.</div>
+      <div class="custom"><input type="number" id="cval" placeholder="Outro valor" min="1" aria-label="Valor do lance"><button id="cbtn">Dar lance</button></div>
+      <div class="passed" id="passed">Você passou neste lote.</div>
+      <div class="closed" id="closed">Seu time está completo. Você não participa mais do leilão.</div>
     </div>
     <div class="side">
-      <div class="box"><div class="lbl">Seu saldo</div><div class="big" id="saldo">R$ 100</div>
-        <div class="hint">Lance máximo agora: <b id="maxb">R$ 90</b></div></div>
-      <div class="box"><div class="lbl">Fichas de Mercado</div><div class="chips" id="chips"></div><div class="hint" id="fhint"></div></div>
-      <div class="box"><div class="lbl" style="margin-bottom:4px">Técnicos na sala <span id="nRiv"></span></div><div id="rivals"></div></div>
+      <div class="box"><span class="rot-peq">Seu saldo</span><div class="big" id="saldo">R$ 100</div><div class="hint">Lance máximo agora: <b id="maxb">R$ 90</b></div></div>
+      <div class="box"><span class="rot-peq">Fichas</span><div class="chips" id="chips"></div><div class="hint" id="fhint"></div></div>
+      <div class="box"><span class="rot-peq">Técnicos na sala <span id="nRiv"></span></span><div id="rivals"></div></div>
     </div>
   </div>
 </div></section>
 
-<section id="campinho"><div class="wrap">
-  <div class="sec-h reveal"><div class="kick">Passo 2</div><h2>Monte do seu jeito</h2>
-  <p>Quem você compra vai pro <b>banco</b>, e é você que escala. Toque num jogador e depois numa posição do campo. Pra trocar dois de lugar, toque em um e depois no outro.</p></div>
-  <div class="pitchwrap reveal">
+<section id="campinho" class="etapa"><div class="wrap">
+  <div class="etapa-topo"><span class="num">2</span><div><h2>Escalação</h2><p>Quem você compra vai pro banco. Toque num jogador e depois numa posição do campo. Pra trocar dois de lugar, toque em um e depois no outro.</p></div></div>
+  <div class="pitchwrap">
     <div class="pitch" id="myPitch"></div>
     <div class="side">
-      <div class="box"><div class="lbl">Formação</div><div class="forms" id="forms"></div></div>
-      <div class="box"><div class="lbl">Banco <span id="bCount"></span></div><div class="bench" id="bench"></div>
-        <div class="hint" id="benchHint">Com um jogador do campo selecionado, toque no banco pra tirá-lo do time.</div></div>
-      <div class="box"><div class="lbl">Força do time</div><div class="big" id="force">—</div><div class="hint" id="cnt">0/11 escalados</div></div>
+      <div class="box"><span class="rot-peq">Formação</span><div class="forms" id="forms"></div></div>
+      <div class="box"><span class="rot-peq">Banco <span id="bCount"></span></span><div class="bench" id="bench"></div>
+        <div class="hint" id="benchHint">Com um jogador do campo selecionado, toque aqui pra mandar ele pro banco.</div></div>
+      <div class="box"><span class="rot-peq">Força do time</span><div class="big" id="force">—</div><div class="hint" id="cnt"></div></div>
     </div>
   </div>
-  <div class="box reveal" style="margin-top:18px">
-    <div class="lbl">Tabela de penalidade fora da posição (pontos de overall perdidos)</div>
-    <div style="overflow-x:auto"><table class="penal" id="penal"></table></div>
-    <div class="hint">Linha = posição de origem do jogador • coluna = onde você escalou. É só um ponto de partida pra balancear.</div>
-  </div>
-  <div class="soon reveal" style="margin-top:18px">
-    <h3>🧠 Em breve: estilo de jogo</h3>
-    <p>O coração do projeto: além da formação, o técnico vai definir como o time joga, para que o time com maior overall nem sempre vença. Essa parte ainda está em definição.</p>
-  </div>
+  <details class="penal-box">
+    <summary>Quanto o overall cai fora da posição</summary>
+    <div class="penal-scroll"><table class="penal" id="penal"></table></div>
+    <p class="hint">Linha: posição de origem. Coluna: onde você escalou. Os números ainda estão em teste.</p>
+  </details>
 </div></section>
 
-<section id="ataque" class="alt"><div class="wrap">
-  <div class="sec-h reveal"><div class="kick">Passo 3</div><h2>Proteger &amp; Atacar</h2>
-  <p>Escolha o rival, proteja 1 dos seus (grátis) e ataque 1 dele (1 Ficha). As escolhas são às cegas.</p></div>
-  <div class="reveal">
-    <div class="phases"><div class="phs act" id="ph1">1 • Proteger</div><div class="phs" id="ph2">2 • Atacar</div><div class="phs" id="ph3">3 • Revelar</div></div>
-    <div class="instr" id="instr"></div>
-    <div class="arena">
-      <div class="lock" id="lock"><div class="e">🔒</div><h3 style="font-size:32px">Termine o leilão primeiro</h3><p style="color:var(--mut)">As Fichas que você ganhar lá vão ser usadas aqui.</p></div>
-      <div class="team"><h3>🧑 Você <small id="myInfo"></small></h3><div class="pitch" id="aMy"></div></div>
-      <div class="team"><h3 style="gap:10px;flex-wrap:wrap"><select class="rvsel" id="rvSel"></select><small id="rvInfo"></small></h3><div class="pitch" id="aRv"></div></div>
-    </div>
-    <div class="ctrl"><button class="btn pri" id="go" disabled>Confirmar proteção</button><button class="btn sec" id="reset" style="display:none">Recomeçar tudo</button></div>
-    <div class="log" id="log"><div style="color:var(--mut)">O registro da janela de mercado aparece aqui.</div></div>
+<section id="ataque" class="etapa"><div class="wrap">
+  <div class="etapa-topo"><span class="num">3</span><div><h2>Proteger e atacar</h2><p>Escolha o rival, proteja um dos seus de graça e use uma Ficha pra tentar tirar um dele. Ninguém vê a escolha do outro.</p></div></div>
+  <div class="phases"><span class="phs act" id="ph1">Proteger</span><span class="phs" id="ph2">Atacar</span><span class="phs" id="ph3">Revelar</span></div>
+  <p class="instr" id="instr"></p>
+  <div class="arena">
+    <div class="lock" id="lock"><h3>Termine o leilão primeiro</h3><p>As Fichas que você ganhar lá são usadas aqui.</p></div>
+    <div class="team"><h3>Seu time <small id="myInfo"></small></h3><div class="pitch" id="aMy"></div></div>
+    <div class="team"><h3><select class="rvsel" id="rvSel" aria-label="Rival"></select><small id="rvInfo"></small></h3><div class="pitch" id="aRv"></div></div>
   </div>
+  <div class="ctrl"><button class="bt azul" id="go" disabled>Confirmar proteção</button><button class="bt" id="reset" style="display:none">Jogar de novo</button></div>
+  <div class="log" id="log"><div class="log-vazio">O que acontecer na janela de mercado aparece aqui.</div></div>
 </div></section>
-
 </div>
 
 <!-- ============ MODAIS ============ -->
-<div class="modal" id="modal-apelido"><div class="mbox"><button class="fechar">✕</button>
-  <h3>Como te chamam?</h3><p>Esse é o nome que os outros técnicos vão ver.</p>
-  <input class="inp" id="apInp" maxlength="16" placeholder="Seu apelido"><div class="merr" id="apErr"></div>
-  <button class="lb dark" id="apOk" style="width:100%;justify-content:center">Continuar →</button></div></div>
+<div class="modal" id="modal-apelido" role="dialog" aria-modal="true" aria-labelledby="apT"><div class="mbox"><button class="fechar" aria-label="Fechar">×</button>
+  <h3 id="apT">Como te chamam?</h3><p>É o nome que os outros técnicos vão ver.</p>
+  <input class="inp" id="apInp" maxlength="16" placeholder="ex.: Professor Ramalho"><div class="merr" id="apErr"></div>
+  <button class="bt azul cheio" id="apOk">Continuar</button></div></div>
 
-<div class="modal" id="modal-codigo"><div class="mbox entrar"><button class="fechar" aria-label="Fechar">✕</button>
-  <div class="mico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-  <h3>Entrar na sala.</h3>
-  <div class="campo"><label for="enNome">Nome do técnico</label><input class="inp2" id="enNome" maxlength="16" placeholder="ex.: Professor Ramalho" autocomplete="off"></div>
-  <div class="campo"><label for="codeInp">Código da sala</label><input class="inp2 code" id="codeInp" maxlength="6" placeholder="ABC123" autocomplete="off"></div>
+<div class="modal" id="modal-codigo" role="dialog" aria-modal="true" aria-labelledby="enT"><div class="mbox"><button class="fechar" aria-label="Fechar">×</button>
+  <h3 id="enT">Entrar na sala</h3>
+  <label class="campo">Nome do técnico<input class="inp" id="enNome" maxlength="16" placeholder="ex.: Professor Ramalho" autocomplete="off"></label>
+  <label class="campo">Código da sala<input class="inp codigo" id="codeInp" maxlength="6" placeholder="ABC123" autocomplete="off"></label>
   <div class="merr" id="codeErr"></div>
-  <button class="lb dark entrarbtn" id="codeOk" disabled>→ Entrar</button>
-  <div class="nota">Se o campeonato já começou, você entra como espectador.</div></div></div>
+  <button class="bt azul cheio" id="codeOk" disabled>Entrar</button>
+  <p class="nota">Se o campeonato já começou, você entra como espectador.</p></div></div>
 
-<div class="modal" id="modal-como"><div class="mbox wide"><button class="fechar">✕</button>
-  <h3>Como funciona</h3><p>Uma partida tem 4 etapas:</p>
-  <div class="passos">
-    <div class="passo"><b>1. Sala</b><span>Crie ou entre numa sala (5 a 20 técnicos). Quem cria é o admin e inicia a partida.</span></div>
-    <div class="passo"><b>2. Leilão</b><span>R$ 100 pra montar 11. Lotes aleatórios, lance inicial por jogador, +1/+5/+10 ou valor livre, botão Passar.</span></div>
-    <div class="passo"><b>3. Escalação</b><span>Você coloca cada jogador onde quiser. Fora da posição, o overall cai.</span></div>
-    <div class="passo"><b>4. Proteger &amp; Atacar</b><span>Gastar dá Fichas (máx. 2). Proteja 1 dos seus e use 1 Ficha pra atacar 1 do rival, às cegas.</span></div>
-  </div></div></div>
+<div class="modal" id="modal-como" role="dialog" aria-modal="true" aria-labelledby="comoT"><div class="mbox largo"><button class="fechar" aria-label="Fechar">×</button>
+  <h3 id="comoT">Como funciona</h3>
+  <ol class="passos">
+    <li><b>Sala.</b> Crie uma sala ou entre na de um amigo. Dá pra jogar com 5 a 20 técnicos, e quem cria é o admin.</li>
+    <li><b>Leilão.</b> Todo mundo tem R$ 100. Os jogadores vão a leilão um por vez: dê o lance com +1, +5, +10, digite o valor ou passe.</li>
+    <li><b>Escalação.</b> Você coloca cada jogador onde quiser. Fora da posição, o overall cai.</li>
+    <li><b>Proteger e atacar.</b> Gastou bem? Ganhou Fichas. Proteja um dos seus e use a Ficha pra tirar um jogador do rival.</li>
+  </ol></div></div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/dados.js"></script>
 <script src="js/salas.js"></script>

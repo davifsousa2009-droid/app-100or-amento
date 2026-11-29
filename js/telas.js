@@ -59,12 +59,10 @@
   function renderNav() {
     const n = q('#navInfo');
     if (st.tela === 'jogo' || st.tela === 'lobby') {
-      n.innerHTML = `<span class="who">Sala <b>${esc(st.sala || '')}</b></span><button id="navSair">Sair da sala</button>`;
+      n.innerHTML = `<span>Sala <b>${esc(st.sala || '')}</b></span><button id="navSair">Sair da sala</button>`;
       q('#navSair').onclick = sairDaSala;
-    } else n.innerHTML = st.apelido ? `<span class="who">Jogando como <b>${esc(st.apelido)}</b></span>` : '';
+    } else n.innerHTML = st.apelido ? `<span>Jogando como <b>${esc(st.apelido)}</b></span>` : '';
   }
-  q('.logo').style.cursor = 'pointer';
-  q('.logo').onclick = () => { if (!st.jogoIniciado) go('#/'); };
 
   /* ================= MODAIS ================= */
   const abrir = id => q('#' + id).classList.add('on');
@@ -115,25 +113,24 @@
     const pubs = await Salas.publicas();
     q('#cntAbertas').textContent = pubs.length;
     q('#jogando').innerHTML = st.apelido
-      ? `Jogando como <b>${esc(st.apelido)}</b><a id="trocarAp">trocar</a>`
-      : 'Você escolhe um apelido quando criar ou entrar numa sala.';
+      ? `Você está jogando como <b>${esc(st.apelido)}</b>.<a id="trocarAp">Trocar nome</a>`
+      : '';
     const tr = q('#trocarAp'); if (tr) tr.onclick = () => { st.apelido = ''; comApelido(() => {}); };
 
-    q('#camps').innerHTML = CAMPEONATOS.map(c => {
+    const CORES_CAMP = { br: 'var(--grass)', eu: 'var(--blue)', sel: '#B4232A', len: 'var(--yellow)' };
+    const ativos = CAMPEONATOS.filter(c => c.disponivel), breve = CAMPEONATOS.filter(c => !c.disponivel);
+    const destaque = ativos.map(c => {
       const n = pubs.filter(s => s.campeonato === c.id).length;
-      const fotos = c.id === 'br' ? JOGADORES.slice(0, 5) : [];
-      const avs = fotos.length
-        ? fotos.map(j => `<span style="background:${j.cor}">${j.foto ? `<img src="${j.foto}" alt="">` : esc(ini(j.nome))}</span>`).join('')
-        : '<span>?</span><span>?</span><span>?</span>';
-      const legenda = c.disponivel ? `${esc(JOGADORES[0].nome)} e mais ${Math.max(0, c.base - 1)}` : 'Elenco em montagem';
-      return `<div class="camp ${c.classe}${c.disponivel ? '' : ' off'}">
-        ${c.disponivel ? '' : '<span class="breve">EM BREVE</span>'}
-        <h3>${esc(c.nome)}</h3><p>${esc(c.desc)}</p>
-        <div class="stack"><div class="avs">${avs}</div><small>${legenda}</small></div>
-        <div class="bts"><button class="cb y" data-criar="${c.id}">Criar sala</button>
-          <button class="cb o" data-salas="${c.id}">👥 Salas públicas ${n ? `<span class="count">${n}</span>` : ''}</button></div>
-        <button class="treinar" data-treinar="${c.id}">Treinar contra bots</button></div>`;
+      const avs = JOGADORES.slice(0, 5).map(j => `<span style="background:${j.cor}">${j.foto ? `<img src="${j.foto}" alt="">` : esc(ini(j.nome))}</span>`).join('');
+      return `<article class="camp-destaque"><h3>${esc(c.nome)}</h3><p>${esc(c.desc)}</p>
+        <div class="stack"><div class="avs">${avs}</div><small>${esc(JOGADORES[0].nome)} e mais ${c.base - 1} jogadores</small></div>
+        <div class="camp-bts"><button class="bt amarelo" data-criar="${c.id}">Criar sala</button>
+          <button class="bt vazado" data-salas="${c.id}">Salas públicas${n ? ` <span class="pill">${n}</span>` : ''}</button>
+          <button class="bt-link" data-treinar="${c.id}">Treinar contra bots</button></div></article>`;
     }).join('');
+    const lista = `<aside class="em-breve"><h3>Chegando depois</h3><p>Campeonatos que ainda estão com o elenco em montagem.</p><ul>${
+      breve.map(c => `<li><i style="background:${CORES_CAMP[c.id] || 'var(--ink3)'}"></i><div><b>${esc(c.nome)}</b><span>${esc(c.desc)}</span></div></li>`).join('')}</ul></aside>`;
+    q('#camps').innerHTML = destaque + lista;
     q('#camps').querySelectorAll('[data-criar]').forEach(b => b.onclick = () => go('#/criar/' + b.dataset.criar));
     q('#camps').querySelectorAll('[data-salas]').forEach(b => b.onclick = () => go('#/salas/' + b.dataset.salas));
     q('#camps').querySelectorAll('[data-treinar]').forEach(b => b.onclick = () => comApelido(() => treinar(b.dataset.treinar)));
@@ -152,18 +149,17 @@
   /* ================= SALAS ABERTAS ================= */
   async function renderAbertas() {
     const pubs = await Salas.publicas(st.filtro), box = q('#listaSalas');
-    q('#tela-abertas h2').textContent = st.filtro ? `Salas abertas · ${camp(st.filtro).nome}` : 'Salas abertas';
+    q('#tela-abertas h1').textContent = st.filtro ? `Salas abertas do ${camp(st.filtro).nome}` : 'Salas abertas';
     if (!pubs.length) {
-      box.innerHTML = `<div class="vazio"><div class="e">🏟️</div><h3>Nenhuma sala aberta agora</h3><p>Crie uma sala e chame a galera.</p><button class="lb dark" id="vzCriar">＋ Criar sala</button></div>`;
+      box.innerHTML = `<div class="vazio"><h3>Nenhuma sala aberta agora</h3><p>Crie uma sala pública e mande o código pra galera. Ela aparece aqui pra quem quiser entrar.</p><button class="bt azul" id="vzCriar">Criar sala</button></div>`;
       q('#vzCriar').onclick = () => go('#/criar/' + (st.filtro || 'br')); return;
     }
     box.innerHTML = pubs.map(s => {
       const adm = s.jogadores.find(j => j.id === s.adminId), cheia = s.jogadores.length >= s.max;
-      return `<div class="scard"><h3>${esc(s.nome)}</h3>
-        <div class="meta"><span class="tag2 pub">${esc(camp(s.campeonato).nome)}</span><span class="tag2">${s.timeSize || 11} em campo</span><span class="tag2">👑 ${esc(adm ? adm.nome : '—')}</span><span class="tag2">⏱ ${s.tempo}s</span></div>
-        <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px"><span>Técnicos</span><span>${s.jogadores.length}/${s.max}</span></div>
-        <div class="vagas"><i style="width:${s.jogadores.length / s.max * 100}%"></i></div></div>
-        <button class="lb dark sm" data-entrar="${s.code}" ${cheia ? 'disabled' : ''}>${cheia ? 'Sala cheia' : 'Entrar →'}</button></div>`;
+      return `<div class="sala-l"><div><h3>${esc(s.nome)}</h3><div class="meta">Admin: ${esc(adm ? adm.nome : '—')}</div></div>
+        <div class="meta">${esc(camp(s.campeonato).nome)}, ${s.timeSize || 11} em campo, ${s.tempo} s por lote</div>
+        <div class="vg">${s.jogadores.length} de ${s.max} técnicos<div class="barra-v"><i style="width:${s.jogadores.length / s.max * 100}%"></i></div></div>
+        <button class="bt ${cheia ? '' : 'azul'} peq" data-entrar="${s.code}" ${cheia ? 'disabled' : ''}>${cheia ? 'Sala cheia' : 'Entrar'}</button></div>`;
     }).join('');
     box.querySelectorAll('[data-entrar]').forEach(b => b.onclick = () => comApelido(() => entrar(b.dataset.entrar)));
   }
@@ -205,8 +201,9 @@
     const set = patch => { Object.assign(M, patch); renderCriar(); };
     const n = M.max, lotes = n * M.poolPorTec;
 
-    q('#mCamp').innerHTML = CAMPEONATOS.map(c => `<button class="campsel camp ${c.classe}${c.id === M.campeonato ? ' act' : ''}" data-c="${c.id}" ${c.disponivel ? '' : 'disabled'}>
-      <b>${esc(c.nome)}${c.disponivel ? '' : ' · em breve'}</b><span>${esc(c.desc)}</span></button>`).join('');
+    const COR = { br: 'var(--grass)', eu: 'var(--blue)', sel: '#B4232A', len: 'var(--yellow)' };
+    q('#mCamp').innerHTML = CAMPEONATOS.map(c => `<button class="campsel${c.id === M.campeonato ? ' act' : ''}" data-c="${c.id}" ${c.disponivel ? '' : 'disabled'}>
+      <i style="background:${COR[c.id]}"></i>${esc(c.nome)}${c.disponivel ? '' : ' <small>(em breve)</small>'}</button>`).join('');
     q('#mCamp').querySelectorAll('[data-c]').forEach(b => b.onclick = () => go('#/criar/' + b.dataset.c));
 
     q('#mSize').innerHTML = [[5, '5 em campo', 'Um goleiro e quatro na linha. Leilão rápido, jogo direto.'], [11, '11 em campo', 'Um goleiro e dez na linha. Time completo, leilão mais longo.']]
@@ -219,11 +216,11 @@
     q('#mFormato').querySelectorAll('[data-v]').forEach(b => b.onclick = () => set({ formato: b.dataset.v }));
 
     stepper(q('#mTec'), n, Salas.MIN_TEC, Salas.MAX_TEC, v => set({ max: v, bots: Math.min(M.bots, v - 1) }));
-    q('#mTecH').textContent = `Mínimo de ${Salas.MIN_TEC} pra começar. A sala não precisa encher: dá pra completar com bots no lobby.`;
+    q('#mTecH').textContent = `De ${Salas.MIN_TEC} a ${Salas.MAX_TEC}. A sala não precisa encher: no lobby dá pra completar com bots.`;
 
     const pMin = M.timeSize, pMax = M.timeSize + 9, ideal = M.timeSize === 5 ? 7 : 12;
     stepper(q('#mPool'), M.poolPorTec, pMin, pMax, v => set({ poolPorTec: v }));
-    q('#mPoolH').innerHTML = `<b>${M.poolPorTec} por técnico</b> = <b>${lotes} lotes</b> no leilão. ${ideal} é o ideal. Com ${pMin}, o leilão é curto e o time fecha na raça. Com ${pMax}, sobra muito jogador.`;
+    q('#mPoolH').innerHTML = `Dá <b>${lotes} lotes</b> no leilão. ${ideal} por técnico é o equilíbrio. Com ${pMin}, o leilão é curto e o time fecha na raça. Com ${pMax}, sobra jogador.`;
 
     stepper(q('#mBots'), M.bots, 0, n - 1, v => set({ bots: v }));
     q('#mBotsH').textContent = M.bots ? `${M.bots} bot(s) entram junto com você. Ainda sobram ${n - 1 - M.bots} vaga(s) pra gente de verdade.` : 'Só gente de verdade.';
@@ -244,7 +241,7 @@
     toggle(q('#mJan'), [[0, 'Desligado', 'Só leilão e campeonato'], [1, '1 janela', 'Depois do leilão'], [2, '2 janelas', 'Depois do leilão e no meio do campeonato']], M.janelas, v => set({ janelas: +v }));
     toggle(q('#mTempo'), [[10, '10 s', 'Rápido'], [15, '15 s', 'Normal'], [20, '20 s', 'Com calma']], M.tempo, v => set({ tempo: +v }));
 
-    q('#mRes').innerHTML = `<b>${esc(camp(M.campeonato).nome)} · ${M.timeSize} em campo · ${FORMATOS[M.formato]}</b><br>${n} técnicos · ${lotes} lotes · ${M.publica ? 'pública' : 'privada'} · overall ${M.overallVisivel ? 'à mostra' : 'escondido'} · ${M.janelas ? M.janelas + ' janela(s) de ataque' : 'sem ataque'}`;
+    q('#mRes').innerHTML = `<b>${esc(camp(M.campeonato).nome)}, ${M.timeSize} em campo</b><br>${FORMATOS[M.formato]}, ${n} técnicos, ${lotes} lotes, sala ${M.publica ? 'pública' : 'privada'}${M.janelas ? `, ${M.janelas} janela${M.janelas > 1 ? 's' : ''} de ataque` : ', sem ataque'}`;
   }
   q('#mOk').onclick = async () => {
     const nome = limpa(q('#mNome').value);
@@ -260,8 +257,8 @@
   /* ================= LOBBY ================= */
   function chips(s) {
     return [camp(s.campeonato).nome, `${s.timeSize || 11} em campo`, FORMATOS[s.formato] || '', `${Salas.lotes(s)} lotes`,
-      `overall ${s.overallVisivel === false ? 'escondido' : 'à mostra'}`, s.janelas ? `🛡️⚔️ ${s.janelas} janela(s)` : 'sem Proteger & Atacar', s.formacao ? `formação ${s.formacao}` : '']
-      .filter(Boolean).map(t => `<span class="tag2">${esc(t)}</span>`).join('');
+      `overall ${s.overallVisivel === false ? 'escondido' : 'à mostra'}`, s.janelas ? `${s.janelas} janela${s.janelas > 1 ? 's' : ''} de ataque` : 'sem proteger e atacar', s.formacao ? `formação ${s.formacao}` : '']
+      .filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   }
   async function renderLobby() {
     const s = await Salas.obter(st.sala);
@@ -276,31 +273,31 @@
 
     const souAdmin = s.adminId === Salas.meuId;
     q('#lbNome').textContent = s.nome;
-    q('#lbSub').innerHTML = s.publica ? '<span class="tag2 pub">Pública</span> aparece na lista de salas abertas' : '<span class="tag2 priv">Privada</span> só entra quem tiver o código';
+    q('#lbSub').innerHTML = s.publica ? '<span class="tag pub">Pública</span> Aparece na lista de salas abertas.' : '<span class="tag priv">Privada</span> Só entra quem tiver o código.';
     q('#lbCode').textContent = s.code;
     q('#lbCount').textContent = `${s.jogadores.length}/${s.max}`;
 
     const tecs = s.jogadores.map(j => {
       const eu = j.id === Salas.meuId, adm = j.id === s.adminId;
-      const tags = [adm && '<span class="adm">👑 Admin</span>', eu && 'Você', j.bot && '🤖 Bot'].filter(Boolean).join(' • ') || 'Técnico';
-      const acts = souAdmin && !eu ? `<div class="acts">${!j.bot ? `<button title="Tornar admin" data-adm="${j.id}">👑</button>` : ''}<button title="Remover" data-exp="${j.id}">✕</button></div>` : '';
+      const tags = [adm && '<span class="adm">Admin</span>', eu && 'você', j.bot && 'bot'].filter(Boolean).join(', ') || 'técnico';
+      const acts = souAdmin && !eu ? `<div class="acts">${!j.bot ? `<button data-adm="${j.id}">Tornar admin</button>` : ''}<button class="x" data-exp="${j.id}" aria-label="Remover ${esc(j.nome)}">Remover</button></div>` : '';
       return `<div class="tec${eu ? ' eu' : ''}"><div class="ava" style="background:${j.bot ? '#6b7a70' : cor(j.nome)}">${esc(ini(j.nome))}</div>
         <div><div class="nm">${esc(j.nome)}</div><div class="tg">${tags}</div></div>${acts}</div>`;
     });
-    for (let i = s.jogadores.length; i < s.max; i++) tecs.push('<div class="tec vaga">vaga livre</div>');
+    for (let i = s.jogadores.length; i < s.max; i++) tecs.push('<div class="tec vaga"><div class="ava"></div>Vaga livre</div>');
     q('#lbTecs').innerHTML = tecs.join('');
     q('#lbTecs').querySelectorAll('[data-exp]').forEach(b => b.onclick = () => acao(() => Salas.expulsar(s.code, b.dataset.exp)));
-    q('#lbTecs').querySelectorAll('[data-adm]').forEach(b => b.onclick = () => acao(() => Salas.passarAdmin(s.code, b.dataset.adm), 'Coroa passada 👑'));
+    q('#lbTecs').querySelectorAll('[data-adm]').forEach(b => b.onclick = () => acao(() => Salas.passarAdmin(s.code, b.dataset.adm), 'Pronto, agora ele é o admin.'));
 
     const falta = Salas.MIN_TEC - s.jogadores.length;
     if (souAdmin) {
       q('#lbCfg').innerHTML = `
-        <div class="campo"><label>Visibilidade</label><div class="seg" id="lVis"><button data-v="true">Pública<small>na lista de salas</small></button><button data-v="false">Privada<small>só com código</small></button></div></div>
-        <div class="campo"><label>Máximo de técnicos</label><div class="range"><input type="range" id="lMax" min="5" max="20" value="${s.max}"><b id="lMaxV">${s.max}</b></div></div>
-        <div class="campo"><label>Tempo por lote</label><div class="seg" id="lTempo"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="lb sm" id="lBot" ${s.jogadores.length >= s.max ? 'disabled' : ''}>+ Bot</button><button class="lb sm" id="lComp" ${falta <= 0 ? 'disabled' : ''}>Completar com bots</button></div>
-        ${falta > 0 ? `<div class="falta">Faltam ${falta} técnico(s) pra começar (mínimo ${Salas.MIN_TEC}).</div>` : ''}
-        <button class="lb dark" id="lStart" ${falta > 0 ? 'disabled' : ''} style="justify-content:center">▶ Iniciar partida</button>`;
+        <div class="campo"><span>Quem pode entrar</span><div class="seg" id="lVis"><button data-v="true">Pública<small>Na lista de salas</small></button><button data-v="false">Privada<small>Só com código</small></button></div></div>
+        <div class="campo"><span>Máximo de técnicos</span><div class="range"><input type="range" id="lMax" min="5" max="20" value="${s.max}" aria-label="Máximo de técnicos"><b id="lMaxV">${s.max}</b></div></div>
+        <div class="campo"><span>Tempo por lote</span><div class="seg seg3" id="lTempo"><button data-v="10">10 s</button><button data-v="15">15 s</button><button data-v="20">20 s</button></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt peq" id="lBot" ${s.jogadores.length >= s.max ? 'disabled' : ''}>Adicionar bot</button><button class="bt peq" id="lComp" ${falta <= 0 ? 'disabled' : ''}>Completar com bots</button></div>
+        ${falta > 0 ? `<p class="falta">Faltam ${falta} técnico${falta > 1 ? 's' : ''} pra começar. O mínimo é ${Salas.MIN_TEC}.</p>` : ''}
+        <button class="bt azul cheio" id="lStart" ${falta > 0 ? 'disabled' : ''}>Iniciar partida</button>`;
       const segm = (el, val, f) => el.querySelectorAll('button').forEach(b => { b.classList.toggle('act', b.dataset.v === String(val)); b.onclick = () => f(b.dataset.v); });
       segm(q('#lVis'), s.publica, v => acao(() => Salas.configurar(s.code, { publica: v === 'true' })));
       segm(q('#lTempo'), s.tempo, v => acao(() => Salas.configurar(s.code, { tempo: +v })));
@@ -311,22 +308,22 @@
       q('#lStart').onclick = () => acao(() => Salas.iniciar(s.code));
     } else {
       const adm = s.jogadores.find(j => j.id === s.adminId);
-      q('#lbCfg').innerHTML = `<div class="cfgro"><span>Admin</span><b>👑 ${esc(adm ? adm.nome : '—')}</b></div>
-        <div class="cfgro"><span>Visibilidade</span><b>${s.publica ? 'Pública' : 'Privada'}</b></div>
-        <div class="cfgro"><span>Máximo de técnicos</span><b>${s.max}</b></div>
-        <div class="cfgro"><span>Tempo por lote</span><b>${s.tempo} s</b></div>
-        <div class="aguardando"><i></i>Aguardando o admin iniciar…</div>`;
+      q('#lbCfg').innerHTML = `<div><div class="cfg-ro"><span>Admin</span><b>${esc(adm ? adm.nome : '—')}</b></div>
+        <div class="cfg-ro"><span>Quem pode entrar</span><b>${s.publica ? 'Qualquer um' : 'Só com código'}</b></div>
+        <div class="cfg-ro"><span>Máximo de técnicos</span><b>${s.max}</b></div>
+        <div class="cfg-ro"><span>Tempo por lote</span><b>${s.tempo} s</b></div></div>
+        <div class="aguardando"><i></i>Esperando ${esc(adm ? adm.nome : 'o admin')} iniciar a partida</div>`;
     }
   }
   function renderEspectador(s) {
     q('#lbNome').textContent = s.nome;
-    q('#lbSub').innerHTML = '<span class="tag2">👀 Espectador</span> você está assistindo esta sala';
+    q('#lbSub').innerHTML = '<span class="tag">Espectador</span> Você está assistindo esta sala.';
     q('#lbCode').textContent = s.code;
-    q('#lbCount').textContent = `${s.jogadores.length} jogando • ${s.espectadores.length} assistindo`;
+    q('#lbCount').textContent = `${s.jogadores.length} jogando, ${s.espectadores.length} assistindo`;
     q('#lbTecs').innerHTML = s.jogadores.map(j => `<div class="tec"><div class="ava" style="background:${j.bot ? '#6b7a70' : cor(j.nome)}">${esc(ini(j.nome))}</div>
-      <div><div class="nm">${esc(j.nome)}</div><div class="tg">${j.id === s.adminId ? '<span class="adm">👑 Admin</span>' : j.bot ? '🤖 Bot' : 'Técnico'}</div></div></div>`).join('');
-    q('#lbCfg').innerHTML = `<div class="espec"><div class="e">👀</div><div><h3>${s.status === 'em_jogo' ? 'Campeonato em andamento' : 'Aguardando o início'}</h3>
-      <p>Como espectador, você acompanha a sala, mas não dá lances nem escala time. A transmissão ao vivo chega junto com o multiplayer online.</p></div></div>`;
+      <div><div class="nm">${esc(j.nome)}</div><div class="tg">${j.id === s.adminId ? '<span class="adm">Admin</span>' : j.bot ? 'bot' : 'técnico'}</div></div></div>`).join('');
+    q('#lbCfg').innerHTML = `<div class="espec"><h3>${s.status === 'em_jogo' ? 'Campeonato em andamento' : 'Esperando o início'}</h3>
+      <p>Como espectador, você acompanha a sala, mas não dá lance nem escala time. A transmissão ao vivo das partidas chega junto com o modo online.</p></div>`;
   }
   async function acao(fn, ok) { try { await fn(); if (ok) aviso(ok); } catch (e) { aviso(e.message); renderLobby(); } }
   const copiar = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => aviso(msg), () => aviso(txt));

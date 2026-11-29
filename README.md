@@ -41,14 +41,19 @@ npx serve .
 
 ```
 index.html          telas: início, salas abertas, criar sala, lobby, jogo e modais
-css/style.css       estilos da partida (tema escuro)
-css/telas.css       estilos de início, salas e lobby (tema claro)
+css/app.css         todo o visual (identidade "prancheta do técnico")
 js/dados.js         lista de jogadores (vai vir do banco de dados)
 js/salas.js         criar/entrar/sair/admin. Hoje usa o localStorage, depois vira Supabase
 js/telas.js         navegação e interface das telas
 js/app.js           regras: leilão, escalação, proteger & atacar
 assets/fotos/       fotos dos jogadores
+assets/fonts/       fontes Barlow, Barlow Condensed e Caveat (licença OFL), servidas pelo próprio projeto
 ```
+
+## Identidade visual
+
+**Prancheta do técnico:** um quadro branco de vestiário (#F4F5F1) com cores de caneta. O azul (#2448C8) marca as ações, o vermelho (#D3342B) marca ataque e perigo, o amarelo de ímã (#F0BE2C) marca dinheiro e Fichas, e os textos usam tinta azul-marinho (#15203B). Os jogadores aparecem como ímãs redondos no campinho.
+Barlow Condensed é a fonte de títulos, preços e placar. Barlow é a fonte do texto. Caveat aparece só nas anotações da prancheta da tela inicial, que é a única animação automática do site.
 
 ## Regras implementadas
 

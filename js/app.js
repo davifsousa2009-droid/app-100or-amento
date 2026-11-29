@@ -85,10 +85,10 @@ function drawPitch(el,slots,o={}){
     else{
       const p=sl.p, e=eff(p,sl.pos), fora=p.pos!==sl.pos;
       d.className='tok'+(p.reserve?' reserve':' star')+(fora?' fora':'');
-      d.innerHTML=`${avatar(p)}<span class="o${fora&&OVR_VISIVEL?' down':''}">${nota(e)}</span><div class="nm">${p.nome}</div>${fora?`<div class="imm" style="background:#5a2a2a;color:#ffb3b3">${p.pos}→${sl.pos}${OVR_VISIVEL?` (${p.ovr})`:''}</div>`:''}${p.imm?'<div class="imm">IMUNE</div>':''}`;
-      d.title=fora?`${p.nome}: ${p.pos} jogando de ${sl.pos}${OVR_VISIVEL?` (${p.ovr} → ${e})`:''}`:p.nome;
-      if(o.prot===i){d.classList.add('prot');d.insertAdjacentHTML('beforeend','<div class="badge s">🛡️</div>');}
-      if(o.targ===i){d.classList.add('targ');d.insertAdjacentHTML('beforeend','<div class="badge a" style="left:auto;right:-4px;top:16px">⚔️</div>');}
+      d.innerHTML=`${avatar(p)}<span class="o${fora&&OVR_VISIVEL?' down':''}">${nota(e)}</span><div class="nm">${p.nome}</div>${fora?`<div class="imm fora-tag">${p.pos} de ${sl.pos}${OVR_VISIVEL?` (${p.ovr})`:''}</div>`:''}${p.imm?'<div class="imm">IMUNE</div>':''}`;
+      d.title=fora?`${p.nome}: ${p.pos} jogando de ${sl.pos}${OVR_VISIVEL?`, ${p.ovr} vira ${e}`:''}`:p.nome;
+      if(o.prot===i){d.classList.add('prot');d.insertAdjacentHTML('beforeend','<div class="badge s" title="Protegido"></div>');}
+      if(o.targ===i){d.classList.add('targ');d.insertAdjacentHTML('beforeend','<div class="badge a" title="Alvo" style="left:auto;right:6px;top:30px"></div>');}
       if(o.fx&&o.fx[i]) d.classList.add(o.fx[i]);
     }
     if(o.sel===i) d.classList.add('sel');
@@ -112,16 +112,16 @@ function renderSide(){
   const cnt=myCount(), mx=maxBid(A.saldo,cnt), closed=cnt>=VAGAS;
   $('#maxb').textContent=closed?'—':'R$ '+mx;
   const f=fichasFor(A.gasto); chips($('#chips'),f);
-  $('#fhint').innerHTML=f===2?'Máximo atingido! 2/2 Fichas':`Gasto: R$ ${A.gasto}. ${f===0?'Mais de R$ 50 = 1ª Ficha':'R$ 95 ou mais = 2ª Ficha'}`;
+  $('#fhint').innerHTML=f===2?'Você já tem as duas Fichas.':`Você gastou R$ ${A.gasto}. ${f===0?'Passe de R$ 50 pra ganhar a primeira.':'Chegue a R$ 95 pra ganhar a segunda.'}`;
   $('#nRiv').textContent=`(${A.bots.length+1})`;
-  $('#rivals').innerHTML=`<div class="r"><span>🧑 <b>Você</b></span><span>R$ ${A.saldo} • ${cnt}/${VAGAS}</span></div>`+
-    A.bots.map(b=>`<div class="r"><span>🤖 ${b.name}</span><span>R$ ${b.saldo} • ${b.stars.length}/${VAGAS}${b.stars.length>=VAGAS?' 🔒':''}</span></div>`).join('');
+  $('#rivals').innerHTML=`<div class="r"><span><b>Você</b></span><span>R$ ${A.saldo}, ${cnt}/${VAGAS}</span></div>`+
+    A.bots.map(b=>`<div class="r"><span>${b.name}</span><span>R$ ${b.saldo}, ${b.stars.length}/${VAGAS}${b.stars.length>=VAGAS?' (fechado)':''}</span></div>`).join('');
   const L=A.lots[A.lot], can=A.run&&!A.passed&&!closed&&A.leader!=='you';
   let h='';
   [1,5,10].forEach(v=>{
     const val=A.leader?A.price+v:(L?L.inicial:0)+(v-1);
     const ok=can&&val<=mx;
-    h+=`<button data-v="${val}" ${ok?'':'disabled'}>${A.leader?'+R$ '+v:(v===1?'Abrir':'+R$ '+(v-1))}<small>→ R$ ${val}</small></button>`;
+    h+=`<button data-v="${val}" ${ok?'':'disabled'}>${A.leader?'+R$ '+v:(v===1?'Abrir':'+R$ '+(v-1))}<small>fica R$ ${val}</small></button>`;
   });
   h+=`<button class="pass" data-v="pass" ${can?'':'disabled'}>Passar<small>sair do lote</small></button>`;
   $('#bids').innerHTML=h;
@@ -133,7 +133,7 @@ function renderSide(){
 }
 function userBid(v){
   if(!A.run) return;
-  if(v==='pass'){A.passed=true;toast('✋ Você passou. O lote segue sem você.');renderSide();return;}
+  if(v==='pass'){A.passed=true;toast('Você passou. O lote segue sem você.');renderSide();return;}
   placeBid('you',+v);
 }
 $('#cbtn').onclick=()=>{
@@ -155,7 +155,7 @@ function showLot(){
   $('#lotN').textContent=`Lote ${A.lot+1}/${A.lots.length}`; $('#lotC').textContent=L.clube;
   $('#pPh').style.background=L.cor;
   $('#pPh').innerHTML=`<div class="ovr">${nota(L.ovr)}</div>${initials(L.nome)}${L.foto?`<img src="${L.foto}" alt="" onerror="this.remove()">`:''}`;
-  $('#pNm').textContent=L.nome; $('#pSub').textContent=`${L.pos} • ${L.clube}`;
+  $('#pNm').textContent=L.nome; $('#pSub').textContent=`${L.pos}, ${L.clube}`;
   const pc=$('#pc'); pc.classList.remove('pop'); void pc.offsetWidth; pc.classList.add('pop');
   Object.assign(A,{price:0,leader:null,t:TEMPO,passed:false});
   $('#pLbl').textContent='Lance inicial'; $('#price').textContent='R$ '+L.inicial; $('#lead').textContent='Ninguém deu lance ainda';
@@ -188,7 +188,7 @@ async function endLot(){
     s.textContent='VENDIDO!';
     if(A.leader==='you'){
       const before=fichasFor(A.gasto); A.saldo-=A.price; A.gasto+=A.price; A.bench.push({...L});
-      toast(fichasFor(A.gasto)>before?`🪙 Nova Ficha! ${L.nome} foi pro seu banco. Escale ele no campinho!`:`${L.nome} foi pro seu banco (R$ ${A.price}). Escale ele no campinho!`);
+      toast(fichasFor(A.gasto)>before?`Você ganhou uma Ficha. ${L.nome} está no seu banco.`:`${L.nome} é seu por R$ ${A.price}. Ele está no banco.`);
       renderTeam();
     }else{const b=A.bots.find(x=>x.id===A.leader);b.saldo-=A.price;b.gasto+=A.price;b.stars.push({...L});toast(`${b.name} levou ${L.nome} por R$ ${A.price}`);}
   }else{ s.textContent='SEM LANCE'; A.unsold.push({...L}); toast(`${L.nome} ficou sem comprador`); }
@@ -204,8 +204,8 @@ function finishAuction(){
   A.unsold.forEach(p=>{
     const teams=[{id:'you',saldo:A.saldo,count:myCount()},...A.bots.map(b=>({id:b.id,saldo:b.saldo,count:b.stars.length}))].filter(t=>t.count<VAGAS).sort((a,b)=>a.saldo-b.saldo);
     const t=teams[0]; if(!t) return;
-    if(t.id==='you'){A.bench.push(p);msgs.push(`📦 ${p.nome} ficou sem comprador e foi pro <b>seu</b> time, que tinha o menor saldo.`);}
-    else{const b=A.bots.find(x=>x.id===t.id);b.stars.push(p);msgs.push(`📦 ${p.nome} ficou sem comprador e foi pro ${b.name}, que tinha o menor saldo.`);}
+    if(t.id==='you'){A.bench.push(p);msgs.push(`${p.nome} ficou sem comprador e foi pro <b>seu</b> time, que tinha o menor saldo.`);}
+    else{const b=A.bots.find(x=>x.id===t.id);b.stars.push(p);msgs.push(`${p.nome} ficou sem comprador e foi pro ${b.name}, que tinha o menor saldo.`);}
   });
   // 2) simula o resto do leilão: vagas restantes viram reservas de R$ 1
   const vagas=VAGAS-myCount(), before=fichasFor(A.gasto);
@@ -215,11 +215,10 @@ function finishAuction(){
   fillMyReserves();
   const f=fichasFor(A.gasto);
   renderSide(); renderTeam();
-  $('#ov').innerHTML=`<h3>Fim do leilão!</h3>
-   <p>${msgs.join('<br>')}${msgs.length?'<br><br>':''}O resto do leilão foi simulado: <b>${vagas} vaga(s)</b> preenchidas com reservas de R$ 1.<br>
-   Total gasto: <b style="color:var(--lime)">R$ ${A.gasto}</b> • Fichas: <b style="color:var(--gold)">${f}</b>${f>before?' (as reservas te deram mais uma)':''}</p>
-   <p style="color:var(--gold)">Agora escale seus jogadores no campinho. Ninguém foi colocado por você.</p>
-   <a href="#campinho" class="btn pri">Ir pro campinho ⚽</a>`;
+  $('#ov').innerHTML=`<h3>Leilão encerrado</h3>
+   <p>${msgs.join('<br>')}${msgs.length?'<br><br>':''}O resto do leilão foi simulado: ${vagas} vaga${vagas===1?'':'s'} preenchida${vagas===1?'':'s'} com reservas de R$ 1.</p>
+   <p>Você gastou <b>R$ ${A.gasto}</b> e ficou com <b>${f} Ficha${f===1?'':'s'}</b>${f>before?' (as reservas te deram mais uma)':''}. Agora escale o time: ninguém foi colocado no campo por você.</p>
+   <a href="#campinho" onclick="document.getElementById('campinho').scrollIntoView({behavior:'smooth'});return false">Escalar o time</a>`;
   $('#ov').classList.remove('hide');
   setupAttack(false);
 }
@@ -274,7 +273,7 @@ function renderTeam(){
   });
   $('#bCount').textContent=`(${A.bench.length})`;
   const filled=A.lineup.filter(s=>s.p).length;
-  $('#cnt').textContent=`${filled}/${VAGAS} escalados`+(A.lineup.some(s=>s.p&&s.p.pos!==s.pos)?' • ⚠ tem jogador fora de posição':'');
+  $('#cnt').textContent=`${filled}/${VAGAS} escalados`+(A.lineup.some(s=>s.p&&s.p.pos!==s.pos)?'. Tem jogador fora de posição.':'');
   $('#force').textContent=filled?nota(force(A.lineup)):'—';
   if(P.step===1) renderAttack();
 }
@@ -291,7 +290,7 @@ function slotClick(i){
     const p=A.bench.splice(A.sel.i,1)[0];
     if(s.p){ if(s.p.reserve) A.reservesPending=(A.reservesPending||0)+1; else A.bench.push(s.p); }
     s.p=p; A.sel=null; fillMyReserves();
-    const f=pen(p.pos,s.pos); if(f) toast(`⚠ ${p.nome} (${p.pos}) jogando de ${s.pos}`+(OVR_VISIVEL?`: ${p.ovr} → ${eff(p,s.pos)}`:': o overall cai'));
+    const f=pen(p.pos,s.pos); if(f) toast(`${p.nome} é ${p.pos} e vai jogar de ${s.pos}`+(OVR_VISIVEL?`: overall cai de ${p.ovr} pra ${eff(p,s.pos)}.`:'. O overall cai.'));
   }else{
     if(A.sel.i===i){A.sel=null;renderTeam();return;}
     const a=A.lineup[A.sel.i]; [a.p,s.p]=[s.p,a.p]; A.sel=null;
@@ -299,14 +298,14 @@ function slotClick(i){
   renderTeam();
 }
 function renderPenal(){
-  let h='<tr><th>origem ↓ / joga em →</th>'+POS.map(p=>`<th>${p}</th>`).join('')+'</tr>';
-  POS.forEach(r=>{h+=`<tr><th>${r}</th>`+POS.map(c=>{const v=PEN[r][c];const cl=v===0?'z':v<=6?'l':v<=15?'m':'h';return `<td class="${cl}">${v?'-'+v:'✓'}</td>`;}).join('')+'</tr>';});
+  let h='<tr><th>Origem</th>'+POS.map(p=>`<th>${p}</th>`).join('')+'</tr>';
+  POS.forEach(r=>{h+=`<tr><th>${r}</th>`+POS.map(c=>{const v=PEN[r][c];const cl=v===0?'z':v<=6?'l':v<=15?'m':'h';return `<td class="${cl}">${v?'−'+v:'0'}</td>`;}).join('')+'</tr>';});
   $('#penal').innerHTML=h;
 }
 
 /* ---------- proteger & atacar ---------- */
 function setupAttack(){
-  $('#rvSel').innerHTML=[...A.bots].sort((a,b)=>b.stars.length-a.stars.length).map(b=>`<option value="${b.id}">🤖 ${b.name} (${b.stars.length} comprado${b.stars.length===1?'':'s'})</option>`).join('');
+  $('#rvSel').innerHTML=[...A.bots].sort((a,b)=>b.stars.length-a.stars.length).map(b=>`<option value="${b.id}">${b.name} (${b.stars.length} comprado${b.stars.length===1?'':'s'})</option>`).join('');
   $('#rvSel').onchange=()=>{ if(P.step===1) loadRival(); };
   $('#lock').classList.add('hide'); $('#go').disabled=false;
   P.step=1; P.prot=null; P.targ=null; P.f=fichasFor(A.gasto);
@@ -323,8 +322,8 @@ function renderAttack(fx={}){
   drawPitch($('#aMy'),my,{prot:P.prot,targ:P.step===3?P.rvTarg:null,fx:fx.my,onClick:P.step===1?i=>{P.prot=P.prot===i?null:i;renderAttack();}:null});
   drawPitch($('#aRv'),P.rv,{prot:P.step===3?P.rvProt:null,targ:P.targ,fx:fx.rv,skipImm:true,
     onClick:P.step===2?i=>{if(P.f<1){toast('Você não tem Fichas para atacar');return;}P.targ=P.targ===i?null:i;renderAttack();}:null});
-  $('#myInfo').textContent=`força ${nota(force(my))} • ${P.f} 🪙`;
-  $('#rvInfo').textContent=`força ${nota(force(P.rv))} • ${P.rvF} 🪙`;
+  $('#myInfo').textContent=`força ${nota(force(my))}, ${P.f} Ficha${P.f===1?'':'s'}`;
+  $('#rvInfo').textContent=`força ${nota(force(P.rv))}, ${P.rvF} Ficha${P.rvF===1?'':'s'}`;
   ['ph1','ph2','ph3'].forEach((id,k)=>$('#'+id).className='phs'+(P.step===k+1?' act':P.step>k+1?' done':''));
   $('#instr').innerHTML=P.step===1?'Escolha o rival no menu e toque em <b>1 jogador seu</b> para proteger (grátis).':
     P.step===2?(P.f>=1?'Toque em <b>1 jogador do rival</b> para atacar (1 Ficha).':'Você está <b>sem Fichas</b>, então só defende.'):'Escolhas reveladas!';
@@ -341,8 +340,8 @@ $('#go').onclick=()=>{
     if(P.prot===null){toast('Escolha 1 jogador para proteger');return;}
     locked=true; renderForms(); renderTeam(); $('#rvSel').disabled=true;
     P.my=A.lineup.map(s=>({...s,p:{...s.p}}));
-    log(`🛡️ Você protegeu <b>${P.my[P.prot].p.nome}</b>. Escalação travada.`,'inf');
-    P.step=2; $('#go').textContent=P.f>=1?'Atacar às cegas ⚔️':'Continuar sem atacar'; renderAttack();
+    log(`Você protegeu <b>${P.my[P.prot].p.nome}</b>. Escalação travada.`,'inf');
+    P.step=2; $('#go').textContent=P.f>=1?'Confirmar ataque':'Continuar sem atacar'; renderAttack();
   }else if(P.step===2){
     if(P.f>=1&&P.targ===null){toast('Escolha 1 jogador do rival');return;}
     resolve();
@@ -356,31 +355,31 @@ async function resolve(){
   P.rvTarg=P.rvF>=1?(Math.random()<.6?mine[0].i:mine[1].i):null;
   if(P.targ!==null)P.f--; if(P.rvTarg!==null)P.rvF--;
   P.step=3; const flip={}; P.rv.forEach((_,i)=>flip[i]='in'); renderAttack({rv:flip});
-  await sleep(900); log(`🤖 ${P.bot.name} protegeu <b>${P.rv[P.rvProt].p.nome}</b>.`,'inf'); await sleep(700);
+  await sleep(900); log(`${P.bot.name} protegeu <b>${P.rv[P.rvProt].p.nome}</b>.`,'inf'); await sleep(700);
   let stolenAt=null;
   if(P.targ!==null){
     const t=P.rv[P.targ].p;
-    if(P.targ===P.rvProt){log(`❌ Seu ataque em <b>${t.nome}</b> bateu na proteção. A Ficha foi gasta.`,'bad');renderAttack({rv:{[P.targ]:'shake'}});}
+    if(P.targ===P.rvProt){log(`Seu ataque em <b>${t.nome}</b> bateu na proteção. A Ficha foi gasta.`,'bad');renderAttack({rv:{[P.targ]:'shake'}});}
     else{
       const gi=swapIdx(P.my,t.pos,P.prot), g=P.my[gi].p;
       P.my[gi].p={...t,imm:true}; P.rv[P.targ].p={...g}; stolenAt=P.targ;
-      log(`✅ Ataque certeiro! <b>${t.nome}</b> (${nota(t.ovr)}) é seu e entra na vaga de <b>${g.nome}</b>, que vai pro rival. ${t.nome} agora está imune.`,'ok');
+      log(`Deu certo: <b>${t.nome}</b> (${nota(t.ovr)}) é seu e entra na vaga de <b>${g.nome}</b>, que vai pro rival. ${t.nome} agora está imune.`,'ok');
       renderAttack({my:{[gi]:'in'},rv:{[P.targ]:'in'}});
     }
-  }else log('⏭️ Você não atacou nesta janela.','inf');
+  }else log('Você não atacou nesta janela.','inf');
   await sleep(1300);
-  if(P.rvTarg===null) log(`🤖 ${P.bot.name} está sem Fichas e não pode atacar.`,'ok');
+  if(P.rvTarg===null) log(`${P.bot.name} está sem Fichas e não pode atacar.`,'ok');
   else{
-    const tp=P.my[P.rvTarg].p; log(`⚔️ ${P.bot.name} atacou <b>${tp.nome}</b>…`,'inf'); await sleep(800);
-    if(P.rvTarg===P.prot||tp.imm){log(`🛡️ Bloqueado! ${tp.nome} estava ${tp.imm?'imune':'protegido'}.`,'ok');renderAttack({my:{[P.rvTarg]:'shake'}});}
+    const tp=P.my[P.rvTarg].p; log(`${P.bot.name} atacou <b>${tp.nome}</b>…`,'inf'); await sleep(800);
+    if(P.rvTarg===P.prot||tp.imm){log(`Bloqueado: ${tp.nome} estava ${tp.imm?'imune':'protegido'}.`,'ok');renderAttack({my:{[P.rvTarg]:'shake'}});}
     else{
       const gi=swapIdx(P.rv,tp.pos,stolenAt??-1), g=P.rv[gi].p;
       P.rv[gi].p={...tp,imm:true}; P.my[P.rvTarg].p={...g};
-      log(`💥 ${P.bot.name} roubou <b>${tp.nome}</b> (${nota(tp.ovr)}) e te entregou <b>${g.nome}</b> (${nota(g.ovr)}).`,'bad');
+      log(`${P.bot.name} levou <b>${tp.nome}</b> (${nota(tp.ovr)}) e te entregou <b>${g.nome}</b> (${nota(g.ovr)}).`,'bad');
       renderAttack({my:{[P.rvTarg]:'in'},rv:{[gi]:'in'}});
     }
   }
-  await sleep(600); log(`🔒 Janela fechada. Força: você ${nota(force(P.my))} × ${nota(force(P.rv))} ${P.bot.name}.`+(JANELAS>1?' A 2ª janela abre no meio do campeonato.':''));
+  await sleep(600); log(`Janela fechada. Força: você ${nota(force(P.my))} × ${nota(force(P.rv))} ${P.bot.name}.`+(JANELAS>1?' A 2ª janela abre no meio do campeonato.':''));
   $('#reset').style.display='';
 }
 $('#reset').onclick=()=>location.reload();
