@@ -544,3 +544,128 @@ body:has(.barra.on) .toast.show{transform:translate(-50%,-70px)}
   .tracos path{stroke-dashoffset:0}.notas text,.tracos .t2{opacity:1}
 }
 .etapa{scroll-margin-top:120px}
+
+/* ===================== ARENA DO LEILÃO ===================== */
+.leilao-sec{padding-top:26px}
+.wrap-larga{max-width:1180px;margin:0 auto;padding:0 24px}
+.arena-leilao{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:1040px){.arena-leilao{grid-template-columns:1fr;max-width:560px;margin:0 auto}.col-lote{order:-1}}
+.arena-leilao>.overlay{position:absolute;inset:-12px;z-index:20;border-radius:18px;background:rgba(6,64,43,.95);backdrop-filter:blur(3px);align-items:center;text-align:center}
+.arena-leilao>.overlay p{margin:0 auto}
+.cedula{display:inline-block;width:26px;height:15px;border-radius:2px;background:linear-gradient(135deg,#FCE38A,#E0A91B);border:1px solid #B8860B;vertical-align:-2px}
+.distintivo.mini{width:24px;height:24px;font-size:9px;border-width:1.5px}
+
+/* esquerda */
+.col-cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.quem{display:flex;align-items:center;gap:8px;min-width:0}
+.quem b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quem small{font-size:11px;font-weight:700;color:var(--blue)}
+.saldo-cab{margin-left:auto;display:flex;align-items:center;gap:6px}
+.saldo-cab b{font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:22px}
+.barra-saldo{height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.barra-saldo i{display:block;height:100%;background:var(--yellow);border-radius:4px;transition:width .4s}
+.col-sub{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin:6px 0 12px}
+.col-sub b{color:var(--ink)}
+.campo-eu{aspect-ratio:40/44;max-height:none}
+.campo-eu .tok{width:70px}
+.campo-eu .tok .av{width:44px;height:44px;font-size:16px}
+.campo-eu .tok.empty .av{font-size:22px;font-weight:300}
+.campo-eu .tok .nm{font-size:11px}
+.campo-eu .tok.empty .nm{background:var(--board);color:#fff;text-shadow:none;border-radius:99px;padding:0 8px;font-weight:700;font-size:10.5px}
+.tok.ideal .av{border-style:solid;border-color:#fff;box-shadow:0 0 0 6px rgba(242,194,48,.35);animation:chama 1.3s ease-in-out infinite}
+@keyframes chama{50%{box-shadow:0 0 0 10px rgba(242,194,48,.12)}}
+.banco-lei{margin-top:12px}
+.banco-lei .bench{min-height:70px;margin-top:6px}
+.col-rod{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--ink2)}
+.ficha{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px dashed var(--line2);margin-right:4px;vertical-align:-2px}
+.ficha.on{border:0;background:var(--yellow)}
+
+/* centro */
+.lote-card{position:relative;background:var(--paper);border:2px solid var(--yellow);border-radius:18px;padding:22px 20px 16px;text-align:center;transition:border-color .2s}
+.lote-card.pop{animation:entra .35s ease-out}
+.lote-card.hot{border-color:var(--red)}
+.tag-craque{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--yellow);color:var(--board);font-weight:700;font-size:13px;padding:3px 12px;border-radius:99px;white-space:nowrap}
+.relogio{position:relative;width:118px;height:118px;margin:0 auto 6px}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.aro-fundo{fill:none;stroke:rgba(255,255,255,.1);stroke-width:7}
+.aro{fill:none;stroke:var(--blue);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .1s linear,stroke .2s}
+.hot .aro{stroke:var(--red)}
+.rel-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rel-txt b{font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:52px;line-height:.9;font-variant-numeric:tabular-nums}
+.rel-txt span{font-size:12px;color:var(--ink2);font-weight:600}
+.hot .rel-txt b,.hot .rel-txt span{color:var(--red)}
+.foto-lote{position:relative;width:130px;height:130px;margin:6px auto 10px}
+.foto-lote .foto{width:130px;height:130px;border-radius:50%;overflow:hidden;position:relative;display:grid;place-items:center;font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:44px;color:#fff;border:3px solid rgba(255,255,255,.15)}
+.foto-lote .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.nota-lote{position:absolute;left:-26px;top:38px;width:56px;height:56px;border-radius:10px;background:var(--yellow);color:var(--board);transform:rotate(-6deg);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.nota-lote b{font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:26px;line-height:.9}
+.nota-lote span{font-size:9.5px;font-weight:700;text-transform:lowercase}
+.clube-lote{position:absolute;right:-14px;top:-4px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.clube-lote .distintivo{width:36px;height:36px;border:0;box-shadow:none}
+.nome-lote{font-size:30px;line-height:1.05}
+.sub-lote{font-size:13.5px;color:var(--ink2);margin-top:4px}
+.chips-lote{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips-lote span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.08)}
+.lance-lote{margin-top:12px}
+.lance-lote span{display:block;font-size:13.5px;color:var(--ink2);font-weight:600}
+.lance-lote span b{color:var(--ink)}
+.lance-lote .price{font-size:54px;line-height:1}
+.hist{margin-top:8px;font-size:13px;color:var(--ink3)}
+.hist div{display:flex;justify-content:space-between;padding:2px 4px}
+.lote-card .ext{position:absolute;right:14px;top:14px;font-size:13px}
+.lote-n{font-size:12px;color:var(--ink3);margin-top:8px}
+.lote-card .sold{top:42%}
+.col-lote .bids{display:grid;grid-template-columns:1fr 1fr 1fr 1.45fr;gap:6px;margin-top:12px}
+.col-lote .bids button{position:relative;background:var(--btn);border:0;color:#fff;border-radius:10px;padding:14px 4px;font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:22px;line-height:1}
+.col-lote .bids button:hover:not(:disabled){background:var(--btn-h)}
+.col-lote .bids button.tudo{background:var(--yellow);color:var(--board);white-space:nowrap;font-size:20px}
+.col-lote .bids button.tudo:hover:not(:disabled){background:#E3AE17}
+.col-lote .bids button small{display:inline;font-family:var(--text);font-style:normal;font-stretch:100%;font-size:12px;font-weight:700;color:inherit;opacity:.75;margin-left:4px}
+.col-lote .bids button:disabled{opacity:.35}
+kbd{display:inline-block;font-family:var(--text);font-style:normal;font-stretch:100%;font-size:10px;font-weight:700;line-height:1;padding:2px 4px;border-radius:4px;border:1px solid currentColor;opacity:.7;margin-left:6px;vertical-align:3px}
+.linha-lance{display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin-top:6px}
+.passar{font-weight:700;font-size:15px;color:var(--ink2);padding:0 12px;border-radius:10px}
+.passar:hover:not(:disabled){color:var(--red);background:var(--red-t)}
+.passar:disabled,.linha-lance input:disabled,#cbtn:disabled{opacity:.4;cursor:not-allowed}
+.linha-lance input{min-width:0;border:1.5px solid var(--line2);border-radius:10px;padding:11px 12px;font-size:16px;background:var(--deep);color:var(--ink)}
+.linha-lance input:focus{outline:none;border-color:var(--blue)}
+#cbtn{background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
+#cbtn:not(:disabled):hover{background:var(--btn)}
+.col-lote .passed,.col-lote .closed{text-align:center}
+
+/* direita: rivais */
+.col-rivais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
+.col-rivais.um{grid-template-columns:1fr}
+.rival{min-width:0;transition:opacity .25s}
+.rival.passou{opacity:.5}
+.rv-cab{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}
+.rv-nome{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rv-saldo{margin-left:auto;display:flex;align-items:center;gap:4px;font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:15px;white-space:nowrap}
+.rv-saldo .cedula{width:18px;height:11px}
+.rv-campo{position:relative;aspect-ratio:115/128;border-radius:10px;overflow:hidden;border:2px solid transparent;background:repeating-linear-gradient(180deg,#0F5C40 0 12.5%,#12684A 12.5% 25%)}
+.rival.lider .rv-campo{border-color:var(--yellow)}
+.rv-tag{position:absolute;left:6px;top:6px;z-index:3;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;background:#fff;color:var(--board)}
+.rv-tag.lid{background:var(--yellow)}
+.rv-cnt{position:absolute;right:6px;bottom:4px;font-size:9px;color:rgba(255,255,255,.6);font-weight:600}
+.rt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
+.rt i{position:relative;width:15px;height:15px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-style:normal;font-size:6px;font-weight:800;color:#fff;border:1px solid #fff}
+.rt i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.rt.vazio i{border:1px dashed rgba(255,255,255,.7);background:transparent;font-size:8px}
+.rt b{font-size:6.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:3px;padding:0 3px;line-height:1.4;white-space:nowrap}
+.rt em{display:none}
+.rv-rod{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:5px}
+.rv-rod b{color:var(--blue);font-weight:700}
+/* um rival só: campo grande */
+.col-rivais.um .rv-cab{font-size:15px}
+.col-rivais.um .rv-campo{aspect-ratio:36/40}
+.col-rivais.um .rt i{width:32px;height:32px;font-size:11px;border-width:2px}
+.col-rivais.um .rt.vazio i{width:22px;height:22px;font-size:12px}
+.col-rivais.um .rt b{font-size:9.5px;padding:0 5px}
+.col-rivais.um .rt em{display:block;position:absolute;top:-6px;left:-8px;font-style:normal;font-size:9px;font-weight:800;background:var(--yellow);color:var(--board);border-radius:4px;padding:0 3px}
+.col-rivais.um .rv-tag{font-size:12.5px;padding:2px 8px}
+.col-rivais.um .rv-rod{font-size:14px}
+
+.col-rivais:not(.um) .rv-cab .distintivo{display:none}
+.col-rivais:not(.um) .rv-saldo{font-size:13px}
+.col-rivais:not(.um) .rv-rod span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:6px}
+.col-rivais:not(.um) .rv-rod span:last-child{white-space:nowrap}

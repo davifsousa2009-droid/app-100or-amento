@@ -65,7 +65,11 @@ const Salas = (() => {
     const livres = (typeof CLUBES !== 'undefined' ? CLUBES : []).filter(c => !usados.has(c.id));
     return livres.length ? livres[Math.floor(Math.random() * livres.length)].id : null;
   };
-  const novoTecnico = (s, id, nome, bot) => ({ id, nome, bot, escudo: escudoLivre(s), pronto: !!bot, formacao: s.formacao });
+  const formBot = s => {   // bots escolhem uma formação qualquer do tamanho da sala
+    const fs = typeof formsDe === 'function' ? formsDe(s.timeSize || 11) : [];
+    return fs.length ? fs[Math.floor(Math.random() * fs.length)] : s.formacao;
+  };
+  const novoTecnico = (s, id, nome, bot) => ({ id, nome, bot, escudo: escudoLivre(s), pronto: !!bot, formacao: bot ? formBot(s) : s.formacao });
 
   return {
     meuId, MIN_TEC, MAX_TEC,

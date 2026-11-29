@@ -197,33 +197,54 @@
 
 <!-- ============ JOGO ============ -->
 <div class="tela jogo" id="tela-jogo">
-<section id="leilao" class="etapa"><div class="wrap">
-  <div class="etapa-topo"><span class="num">1</span><div><h2>Leilão</h2><p>Um lance nos últimos 3 segundos volta o relógio pra 5. Seu lance máximo deixa R$ 1 guardado pra cada vaga que ainda falta.</p></div></div>
-  <div class="auction">
-    <div class="lot">
-      <div class="overlay hide" id="ov"><h3>Preparando o leilão…</h3></div>
-      <div class="sold" id="sold">Vendido</div>
-      <div class="lot-head"><span id="lotN">Lote 1/3</span><span id="lotC"></span></div>
-      <div class="lot-body">
-        <div class="pcard" id="pc"><div class="ph" id="pPh"><div class="ovr">--</div></div><div class="info"><div class="nm" id="pNm">—</div><div class="sub" id="pSub">—</div></div></div>
-        <div class="lance">
-          <div class="rot-peq" id="pLbl">Lance inicial</div>
-          <div class="price" id="price">R$ 0</div>
-          <div class="lead" id="lead">Ninguém deu lance ainda</div>
-          <div class="clock" id="clock"><i id="clk"></i></div>
-          <div class="clock-info"><span id="secs">20.0s</span><span class="ext" id="ext">+ tempo</span></div>
+<section id="leilao" class="etapa leilao-sec"><div class="wrap-larga">
+  <div class="arena-leilao" id="arenaLeilao">
+    <div class="overlay hide" id="ov"><h3>Preparando o leilão…</h3></div>
+
+    <!-- esquerda: o seu time -->
+    <div class="col-eu">
+      <div class="col-cab"><span class="quem" id="euQuem"></span><span class="saldo-cab"><i class="cedula"></i><b id="saldo">R$ 100</b></span></div>
+      <div class="barra-saldo"><i id="euBarra"></i></div>
+      <div class="col-sub"><span id="euVagas">R$ 100 para 11 vagas</span><span id="euMedia">média de R$ 9 por vaga</span></div>
+      <div class="pitch campo-eu" id="leiPitch"></div>
+      <div class="banco-lei"><span class="rot-peq">Banco</span><div class="bench" id="leiBanco"></div></div>
+      <div class="col-rod"><span id="euForm"></span><span id="euFichas"></span></div>
+    </div>
+
+    <!-- centro: o lote -->
+    <div class="col-lote">
+      <div class="lote-card" id="loteCard">
+        <span class="tag-craque" id="tagCraque">Craque na praça</span>
+        <div class="sold" id="sold">Vendido</div>
+        <div class="relogio" id="relogio">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="aro-fundo"/><circle cx="60" cy="60" r="52" class="aro" id="aro"/></svg>
+          <div class="rel-txt"><b id="secs">20</b><span id="secsTxt">segundos</span></div>
         </div>
+        <div class="foto-lote">
+          <div class="foto" id="pPh"></div>
+          <div class="nota-lote" id="pOvr"><b>--</b><span>nota</span></div>
+          <div class="clube-lote" id="pClube"></div>
+        </div>
+        <h3 class="nome-lote" id="pNm">—</h3>
+        <p class="sub-lote" id="pSub">—</p>
+        <div class="chips-lote" id="pChips"></div>
+        <div class="lance-lote"><span id="lead">Lance inicial</span><b class="price" id="price">R$ 0</b></div>
+        <div class="hist" id="hist"></div>
+        <span class="ext" id="ext">+ tempo</span>
+        <div class="lote-n" id="lotN">Lote 1 de 3</div>
       </div>
       <div class="bids" id="bids"></div>
-      <div class="custom"><input type="number" id="cval" placeholder="Outro valor" min="1" aria-label="Valor do lance"><button id="cbtn">Dar lance</button></div>
+      <div class="linha-lance">
+        <button class="passar" id="passBtn">Passar <kbd>P</kbd></button>
+        <input type="number" id="cval" placeholder="Outro valor" min="1" aria-label="Outro valor de lance">
+        <button id="cbtn">Dar lance</button>
+      </div>
       <div class="passed" id="passed">Você passou neste lote.</div>
       <div class="closed" id="closed">Seu time está completo. Você não participa mais do leilão.</div>
     </div>
-    <div class="side">
-      <div class="box"><span class="rot-peq">Seu saldo</span><div class="big" id="saldo">R$ 100</div><div class="hint">Lance máximo agora: <b id="maxb">R$ 90</b></div></div>
-      <div class="box"><span class="rot-peq">Fichas</span><div class="chips" id="chips"></div><div class="hint" id="fhint"></div></div>
-      <div class="box"><span class="rot-peq">Técnicos na sala <span id="nRiv"></span></span><div id="rivals"></div></div>
-    </div>
+
+    <!-- direita: os rivais -->
+    <div class="col-rivais" id="rivais"></div>
   </div>
 </div></section>
 

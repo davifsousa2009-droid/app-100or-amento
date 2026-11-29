@@ -28,7 +28,13 @@ Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100p
    - **Sua formação:** um campinho com as posições (GOL, LE, ZAG, LD, VOL, MC, PE, PD, ATA) e 15 formações de 11 (3-4-2-1 até 5-4-1 Retranca) ou 6 de 5 em campo.
    - **Cartão da nota de R$ 100:** resumo da sala, o botão **Estou pronto** e, só pro admin, **Começar leilão**, que libera quando todos confirmam (com no mínimo 5 técnicos). Embaixo aparece quem ainda falta confirmar.
    - **Como funciona** e **Sala e clube:** o admin muda o formato, o tamanho do time, a visibilidade, o tempo por lote e o máximo de técnicos. Pros outros, essas opções aparecem só pra leitura.
-5. **Partida** (`#/jogo/CÓDIGO`): leilão → escalação → Proteger & Atacar, seguindo a configuração da sala (5/11, overall, formação e janelas).
+5. **Partida** (`#/jogo/CÓDIGO`): leilão, escalação e Proteger & Atacar, seguindo a configuração da sala (5 ou 11 em campo, overall, formação e janelas).
+   - **Arena do leilão em 3 colunas:**
+     - à esquerda, o seu campo, com o saldo, "R$ X para N vagas", a média por vaga e o banco;
+     - no centro, o lote: relógio redondo ("Dou-lhe uma…" no fim), foto, nota, clube, quem lidera, os últimos lances e os botões +1, +5, +10, Tudo, Passar e Outro valor;
+     - à direita, os rivais: com 1 rival, um campo grande; com vários, uma grade de campinhos com "passou" e "lidera com R$ X".
+   - **Atalhos de teclado:** 1, 2 e 3 dão +1, +5 e +10, T dá tudo e P passa.
+   - As posições do seu campo que combinam com o jogador do lote ficam destacadas. Quem você compra vai pro banco, e você escolhe onde ele joga.
 
 **Testar o multiplayer local:** abra o jogo em duas abas. Crie a sala numa delas e, na outra, entre com o código (ou cole o link de convite).
 
