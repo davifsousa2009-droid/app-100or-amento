@@ -10,13 +10,22 @@ Jogo de leilão de jogadores de futebol para jogar com amigos, inspirado no 100p
 
 ## Fluxo
 
-1. **Início:** Criar sala • Entrar numa sala aberta (com contador) • Entrar com código • Como funciona.
-2. **Criar sala:** nome, pública ou privada, de 5 a 20 técnicos, tempo por lote (10/15/20 s). Quem cria é o 👑 **admin**.
-3. **Entrar com código:** nome do técnico + código de 6 caracteres. Também dá pra entrar pelo link de convite (`?sala=CÓDIGO`). Se o campeonato já começou, a pessoa entra como **espectador**.
-4. **Sala de espera (lobby):** código grande com botões de copiar código e link, lista de técnicos e vagas.
-   - O admin configura a sala, adiciona bots ou completa com bots, remove técnicos (quem foi removido não volta), passa a coroa e inicia a partida.
-   - Se o admin sair, a coroa passa pro próximo técnico humano.
-5. **Partida:** leilão → escalação → Proteger & Atacar.
+1. **Início** (`#/`): Criar sala, Entrar numa sala aberta (com contador), Entrar com código e Como funciona. Mais abaixo fica **Crie a sua sala**, com um card por campeonato (Brasileirão disponível; Europa, Seleções e Lendas em breve). Cada card tem Criar sala, Salas públicas e Treinar contra bots.
+2. **Monte sua sala** (`#/criar/br`), numa página própria:
+   - nome do técnico, nome da sala e campeonato;
+   - **tamanho do time:** 5 ou 11 em campo;
+   - **formato:** pontos corridos, mata-mata ou os dois, com o número de rodadas calculado;
+   - **técnicos na sala** (5 a 20), **jogadores no pool** por técnico (com o total de lotes) e **bots de treino**;
+   - **quem pode entrar:** pública ou privada;
+   - **overall:** à mostra ou escondido;
+   - **formação**, com prévia no campinho (as de 5 incluem Retranca 3-1 e Tudo ou nada 1-3);
+   - **Regras do Martelo FC (exclusivo):** Proteger & Atacar desligado, com 1 ou com 2 janelas, e tempo por lote. Também lista as regras fixas: Fichas, escalação livre com penalidade, lance inicial por status, anti-sniper, ordem imprevisível e jogador sem comprador.
+3. **Entrar com código:** nome do técnico + código de 6 caracteres, ou o link de convite `#/entrar/CÓDIGO`. Se o campeonato já começou, a pessoa entra como **espectador**.
+4. **Lobby** (`#/sala/CÓDIGO`):
+   - mostra as configurações da sala, o código e os botões de copiar código e link;
+   - o 👑 **admin** muda a visibilidade, as vagas e o tempo, adiciona bots, remove técnicos (quem foi removido não volta), passa a coroa e inicia a partida;
+   - se o admin sair, a coroa passa pro próximo técnico humano.
+5. **Partida** (`#/jogo/CÓDIGO`): leilão → escalação → Proteger & Atacar, seguindo a configuração da sala (5/11, overall, formação e janelas).
 
 **Testar o multiplayer local:** abra o jogo em duas abas. Crie a sala numa delas e, na outra, entre com o código (ou cole o link de convite).
 

@@ -65,21 +65,29 @@ const Salas = (() => {
     meuId, MIN_TEC, MAX_TEC,
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
 
-    async criar({ nome, publica, max, tempo, apelido }) {
-      return mutate(d => {
+    /* cfg: { apelido, nome, campeonato, timeSize (5|11), formato, max, poolPorTec,
+              bots, publica, overallVisivel, formacao, tempo, janelas } */
+    async criar(cfg) {
+      const code = mutate(d => {
         const code = novoCodigo(d);
+        const { apelido, bots, ...resto } = cfg;
         d[code] = {
-          code, nome, publica, max: Math.min(MAX_TEC, Math.max(MIN_TEC, max)), tempo,
+          ...resto, code, max: Math.min(MAX_TEC, Math.max(MIN_TEC, cfg.max)),
           adminId: meuId, status: 'aguardando', criada: Date.now(), atualizada: Date.now(),
           expulsos: [], espectadores: [], jogadores: [{ id: meuId, nome: apelido, bot: false }]
         };
-        return d[code];
+        return code;
       });
+      for (let i = 0; i < (cfg.bots || 0); i++) await this.addBot(code);
+      return this.obter(code);
     },
 
-    async publicas() {
+    /* lotes do leilão = técnicos × jogadores por técnico */
+    lotes(s) { return s.max * (s.poolPorTec || s.timeSize || 11); },
+
+    async publicas(campeonato) {
       const d = load(); limpar(d);
-      return Object.values(d).filter(s => s.publica && s.status === 'aguardando').sort((a, b) => b.criada - a.criada);
+      return Object.values(d).filter(s => s.publica && s.status === 'aguardando' && (!campeonato || s.campeonato === campeonato)).sort((a, b) => b.criada - a.criada);
     },
 
     souEspectador(s) { return !!s && s.espectadores.some(j => j.id === meuId); },

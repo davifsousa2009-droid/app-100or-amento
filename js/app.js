@@ -1,4 +1,8 @@
-const VAGAS=11, RESERVA_PRECO=1, RESERVA_OVR=62, CRAQUE_OVR=83;
+const RESERVA_PRECO=1, RESERVA_OVR=62, CRAQUE_OVR=83;
+let VAGAS=11;            // 5 ou 11 em campo (vem da sala)
+let OVR_VISIVEL=true;    // overall à mostra ou escondido (vem da sala)
+let JANELAS=1;           // janelas de Proteger & Atacar (0 = desligado)
+const nota=v=>OVR_VISIVEL?v:'?';
 let TEMPO=20; // vem da configuração da sala
 
 /* Penalidade fora da posição: PEN[origem][destino] = pontos perdidos */
@@ -38,7 +42,7 @@ function ordemLeilao(pool){
   craques.forEach((c,i)=>{const at=Math.min(res.length,Math.floor(i*seg+Math.random()*seg));res.splice(at,0,c);});
   return res;
 }
-/* tamanho do pool numa sala real: técnicos × 11 + margem de ~3% */
+/* tamanho do pool numa sala real: técnicos × jogadores por time + margem de ~3% */
 const poolSize=n=>Math.ceil(n*VAGAS*1.03);
 
 /* ---------- formações ---------- */
@@ -46,8 +50,17 @@ const FORM={
   '4-3-3':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',50,57],['MEI',28,46],['MEI',72,46],['PON',15,24],['ATA',50,16],['PON',85,24]],
   '4-4-2':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['PON',12,43],['VOL',37,52],['MEI',63,52],['PON',88,43],['ATA',35,20],['ATA',65,20]],
   '3-5-2':[['GOL',50,90],['ZAG',25,73],['ZAG',50,76],['ZAG',75,73],['LAT',10,47],['VOL',35,57],['MEI',50,43],['VOL',65,57],['LAT',90,47],['ATA',35,20],['ATA',65,20]],
+  /* 5 em campo (1 goleiro + 4 na linha) */
+  '2-1-1':[['GOL',50,88],['ZAG',30,67],['ZAG',70,67],['MEI',50,45],['ATA',50,20]],
+  '1-2-1':[['GOL',50,88],['ZAG',50,68],['MEI',24,46],['MEI',76,46],['ATA',50,20]],
+  '2-2':[['GOL',50,88],['ZAG',30,66],['ZAG',70,66],['ATA',32,28],['ATA',68,28]],
+  '1-1-2':[['GOL',50,88],['ZAG',50,68],['MEI',50,46],['ATA',32,22],['ATA',68,22]],
+  '3-1':[['GOL',50,88],['ZAG',20,64],['ZAG',50,70],['ZAG',80,64],['ATA',50,26]],
+  '1-3':[['GOL',50,88],['ZAG',50,66],['PON',18,30],['ATA',50,22],['PON',82,30]],
   '4-2-3-1':[['GOL',50,90],['LAT',12,68],['ZAG',37,74],['ZAG',63,74],['LAT',88,68],['VOL',35,57],['VOL',65,57],['PON',15,35],['MEI',50,38],['PON',85,35],['ATA',50,16]],
 };
+const formsDe=n=>Object.keys(FORM).filter(f=>FORM[f].length===n);
+const formRival=()=>VAGAS===5?'2-1-1':'4-4-2';
 const slotsOf=f=>FORM[f].map(([pos,x,y])=>({pos,x,y,p:null}));
 /* encaixe automático (só usado pelos bots e ao trocar de formação) */
 function autoFit(players,form){
@@ -72,8 +85,8 @@ function drawPitch(el,slots,o={}){
     else{
       const p=sl.p, e=eff(p,sl.pos), fora=p.pos!==sl.pos;
       d.className='tok'+(p.reserve?' reserve':' star')+(fora?' fora':'');
-      d.innerHTML=`${avatar(p)}<span class="o${fora?' down':''}">${e}</span><div class="nm">${p.nome}</div>${fora?`<div class="imm" style="background:#5a2a2a;color:#ffb3b3">${p.pos}→${sl.pos} (${p.ovr})</div>`:''}${p.imm?'<div class="imm">IMUNE</div>':''}`;
-      d.title=fora?`${p.nome}: ${p.pos} jogando de ${sl.pos} (${p.ovr} → ${e})`:p.nome;
+      d.innerHTML=`${avatar(p)}<span class="o${fora&&OVR_VISIVEL?' down':''}">${nota(e)}</span><div class="nm">${p.nome}</div>${fora?`<div class="imm" style="background:#5a2a2a;color:#ffb3b3">${p.pos}→${sl.pos}${OVR_VISIVEL?` (${p.ovr})`:''}</div>`:''}${p.imm?'<div class="imm">IMUNE</div>':''}`;
+      d.title=fora?`${p.nome}: ${p.pos} jogando de ${sl.pos}${OVR_VISIVEL?` (${p.ovr} → ${e})`:''}`:p.nome;
       if(o.prot===i){d.classList.add('prot');d.insertAdjacentHTML('beforeend','<div class="badge s">🛡️</div>');}
       if(o.targ===i){d.classList.add('targ');d.insertAdjacentHTML('beforeend','<div class="badge a" style="left:auto;right:-4px;top:16px">⚔️</div>');}
       if(o.fx&&o.fx[i]) d.classList.add(o.fx[i]);
@@ -101,8 +114,8 @@ function renderSide(){
   const f=fichasFor(A.gasto); chips($('#chips'),f);
   $('#fhint').innerHTML=f===2?'Máximo atingido! 2/2 Fichas':`Gasto: R$ ${A.gasto}. ${f===0?'Mais de R$ 50 = 1ª Ficha':'R$ 95 ou mais = 2ª Ficha'}`;
   $('#nRiv').textContent=`(${A.bots.length+1})`;
-  $('#rivals').innerHTML=`<div class="r"><span>🧑 <b>Você</b></span><span>R$ ${A.saldo} • ${cnt}/11</span></div>`+
-    A.bots.map(b=>`<div class="r"><span>🤖 ${b.name}</span><span>R$ ${b.saldo} • ${b.stars.length}/11${b.stars.length>=VAGAS?' 🔒':''}</span></div>`).join('');
+  $('#rivals').innerHTML=`<div class="r"><span>🧑 <b>Você</b></span><span>R$ ${A.saldo} • ${cnt}/${VAGAS}</span></div>`+
+    A.bots.map(b=>`<div class="r"><span>🤖 ${b.name}</span><span>R$ ${b.saldo} • ${b.stars.length}/${VAGAS}${b.stars.length>=VAGAS?' 🔒':''}</span></div>`).join('');
   const L=A.lots[A.lot], can=A.run&&!A.passed&&!closed&&A.leader!=='you';
   let h='';
   [1,5,10].forEach(v=>{
@@ -141,7 +154,7 @@ function showLot(){
   const L=A.lots[A.lot];
   $('#lotN').textContent=`Lote ${A.lot+1}/${A.lots.length}`; $('#lotC').textContent=L.clube;
   $('#pPh').style.background=L.cor;
-  $('#pPh').innerHTML=`<div class="ovr">${L.ovr}</div>${initials(L.nome)}${L.foto?`<img src="${L.foto}" alt="" onerror="this.remove()">`:''}`;
+  $('#pPh').innerHTML=`<div class="ovr">${nota(L.ovr)}</div>${initials(L.nome)}${L.foto?`<img src="${L.foto}" alt="" onerror="this.remove()">`:''}`;
   $('#pNm').textContent=L.nome; $('#pSub').textContent=`${L.pos} • ${L.clube}`;
   const pc=$('#pc'); pc.classList.remove('pop'); void pc.offsetWidth; pc.classList.add('pop');
   Object.assign(A,{price:0,leader:null,t:TEMPO,passed:false});
@@ -220,6 +233,13 @@ function fillMyReserves(){
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function iniciarPartida(sala){
   TEMPO=sala.tempo||20;
+  VAGAS=sala.timeSize||11;
+  OVR_VISIVEL=sala.overallVisivel!==false;
+  JANELAS=sala.janelas??1;
+  A.form=FORM[sala.formacao]&&FORM[sala.formacao].length===VAGAS?sala.formacao:formsDe(VAGAS)[0];
+  A.lineup=slotsOf(A.form); renderForms(); renderTeam();
+  // sem janela de mercado: esconde a fase de Proteger & Atacar
+  document.getElementById('ataque').style.display=JANELAS>0?'':'none';
   const outros=sala.jogadores.filter(j=>j.id!==Salas.meuId);
   A.nTec=sala.jogadores.length;
   A.bots=outros.map((j,i)=>({id:'b'+i,name:escH(j.nome.replace(/^Bot /,''))+(j.bot?'':' (simulado)'),saldo:100,gasto:0,stars:[],agg:rnd(.7,1.15)}));
@@ -231,7 +251,7 @@ function iniciarPartida(sala){
 /* ---------- campinho: escalação manual ---------- */
 let locked=false;
 function renderForms(){
-  $('#forms').innerHTML=Object.keys(FORM).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''}>${f}</button>`).join('');
+  $('#forms').innerHTML=formsDe(VAGAS).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''}>${f}</button>`).join('');
   document.querySelectorAll('#forms button').forEach(b=>b.onclick=()=>{
     const players=A.lineup.filter(s=>s.p).map(s=>s.p);
     A.form=b.dataset.f; A.lineup=slotsOf(A.form);
@@ -248,14 +268,14 @@ function renderTeam(){
   bench.innerHTML=A.bench.length?'':'<span class="empty-b">Banco vazio</span>';
   A.bench.forEach((p,i)=>{
     const d=document.createElement('div'); d.className='bp'+(A.sel&&A.sel.type==='bench'&&A.sel.i===i?' sel':'');
-    d.innerHTML=`${avatar(p)}<span class="o">${p.ovr}</span><div class="nm">${p.nome}<br><span style="color:var(--mut)">${p.pos}</span></div>`;
+    d.innerHTML=`${avatar(p)}<span class="o">${nota(p.ovr)}</span><div class="nm">${p.nome}<br><span style="color:var(--mut)">${p.pos}</span></div>`;
     d.onclick=e=>{e.stopPropagation(); if(locked)return; A.sel=(A.sel&&A.sel.type==='bench'&&A.sel.i===i)?null:{type:'bench',i}; renderTeam();};
     bench.appendChild(d);
   });
   $('#bCount').textContent=`(${A.bench.length})`;
   const filled=A.lineup.filter(s=>s.p).length;
-  $('#cnt').textContent=`${filled}/11 escalados`+(A.lineup.some(s=>s.p&&s.p.pos!==s.pos)?' • ⚠ tem jogador fora de posição':'');
-  $('#force').textContent=filled?force(A.lineup):'—';
+  $('#cnt').textContent=`${filled}/${VAGAS} escalados`+(A.lineup.some(s=>s.p&&s.p.pos!==s.pos)?' • ⚠ tem jogador fora de posição':'');
+  $('#force').textContent=filled?nota(force(A.lineup)):'—';
   if(P.step===1) renderAttack();
 }
 $('#bench').onclick=()=>{ // manda o selecionado do campo pro banco
@@ -271,7 +291,7 @@ function slotClick(i){
     const p=A.bench.splice(A.sel.i,1)[0];
     if(s.p){ if(s.p.reserve) A.reservesPending=(A.reservesPending||0)+1; else A.bench.push(s.p); }
     s.p=p; A.sel=null; fillMyReserves();
-    const f=pen(p.pos,s.pos); if(f) toast(`⚠ ${p.nome} (${p.pos}) jogando de ${s.pos}: ${p.ovr} → ${eff(p,s.pos)}`);
+    const f=pen(p.pos,s.pos); if(f) toast(`⚠ ${p.nome} (${p.pos}) jogando de ${s.pos}`+(OVR_VISIVEL?`: ${p.ovr} → ${eff(p,s.pos)}`:': o overall cai'));
   }else{
     if(A.sel.i===i){A.sel=null;renderTeam();return;}
     const a=A.lineup[A.sel.i]; [a.p,s.p]=[s.p,a.p]; A.sel=null;
@@ -295,7 +315,7 @@ function setupAttack(){
 }
 function loadRival(){
   P.bot=A.bots.find(b=>b.id===$('#rvSel').value);
-  const {slots}=autoFit(P.bot.stars,'4-4-2'); fillReserves(slots); P.rv=slots; P.rvF=fichasFor(P.bot.gasto);
+  const {slots}=autoFit(P.bot.stars,formRival()); fillReserves(slots); P.rv=slots; P.rvF=fichasFor(P.bot.gasto);
   renderAttack();
 }
 function renderAttack(fx={}){
@@ -303,8 +323,8 @@ function renderAttack(fx={}){
   drawPitch($('#aMy'),my,{prot:P.prot,targ:P.step===3?P.rvTarg:null,fx:fx.my,onClick:P.step===1?i=>{P.prot=P.prot===i?null:i;renderAttack();}:null});
   drawPitch($('#aRv'),P.rv,{prot:P.step===3?P.rvProt:null,targ:P.targ,fx:fx.rv,skipImm:true,
     onClick:P.step===2?i=>{if(P.f<1){toast('Você não tem Fichas para atacar');return;}P.targ=P.targ===i?null:i;renderAttack();}:null});
-  $('#myInfo').textContent=`força ${force(my)} • ${P.f} 🪙`;
-  $('#rvInfo').textContent=`força ${force(P.rv)} • ${P.rvF} 🪙`;
+  $('#myInfo').textContent=`força ${nota(force(my))} • ${P.f} 🪙`;
+  $('#rvInfo').textContent=`força ${nota(force(P.rv))} • ${P.rvF} 🪙`;
   ['ph1','ph2','ph3'].forEach((id,k)=>$('#'+id).className='phs'+(P.step===k+1?' act':P.step>k+1?' done':''));
   $('#instr').innerHTML=P.step===1?'Escolha o rival no menu e toque em <b>1 jogador seu</b> para proteger (grátis).':
     P.step===2?(P.f>=1?'Toque em <b>1 jogador do rival</b> para atacar (1 Ficha).':'Você está <b>sem Fichas</b>, então só defende.'):'Escolhas reveladas!';
@@ -317,7 +337,7 @@ function swapIdx(team,pos,except){
 }
 $('#go').onclick=()=>{
   if(P.step===1){
-    if(A.lineup.some(s=>!s.p)){toast('Complete os 11 no campinho antes');return;}
+    if(A.lineup.some(s=>!s.p)){toast(`Complete os ${VAGAS} no campinho antes`);return;}
     if(P.prot===null){toast('Escolha 1 jogador para proteger');return;}
     locked=true; renderForms(); renderTeam(); $('#rvSel').disabled=true;
     P.my=A.lineup.map(s=>({...s,p:{...s.p}}));
@@ -344,7 +364,7 @@ async function resolve(){
     else{
       const gi=swapIdx(P.my,t.pos,P.prot), g=P.my[gi].p;
       P.my[gi].p={...t,imm:true}; P.rv[P.targ].p={...g}; stolenAt=P.targ;
-      log(`✅ Ataque certeiro! <b>${t.nome}</b> (${t.ovr}) é seu e entra na vaga de <b>${g.nome}</b>, que vai pro rival. ${t.nome} agora está imune.`,'ok');
+      log(`✅ Ataque certeiro! <b>${t.nome}</b> (${nota(t.ovr)}) é seu e entra na vaga de <b>${g.nome}</b>, que vai pro rival. ${t.nome} agora está imune.`,'ok');
       renderAttack({my:{[gi]:'in'},rv:{[P.targ]:'in'}});
     }
   }else log('⏭️ Você não atacou nesta janela.','inf');
@@ -356,11 +376,11 @@ async function resolve(){
     else{
       const gi=swapIdx(P.rv,tp.pos,stolenAt??-1), g=P.rv[gi].p;
       P.rv[gi].p={...tp,imm:true}; P.my[P.rvTarg].p={...g};
-      log(`💥 ${P.bot.name} roubou <b>${tp.nome}</b> (${tp.ovr}) e te entregou <b>${g.nome}</b> (${g.ovr}).`,'bad');
+      log(`💥 ${P.bot.name} roubou <b>${tp.nome}</b> (${nota(tp.ovr)}) e te entregou <b>${g.nome}</b> (${nota(g.ovr)}).`,'bad');
       renderAttack({my:{[P.rvTarg]:'in'},rv:{[gi]:'in'}});
     }
   }
-  await sleep(600); log(`🔒 Janela fechada. Força: você ${force(P.my)} × ${force(P.rv)} ${P.bot.name}.`);
+  await sleep(600); log(`🔒 Janela fechada. Força: você ${nota(force(P.my))} × ${nota(force(P.rv))} ${P.bot.name}.`+(JANELAS>1?' A 2ª janela abre no meio do campeonato.':''));
   $('#reset').style.display='';
 }
 $('#reset').onclick=()=>location.reload();
