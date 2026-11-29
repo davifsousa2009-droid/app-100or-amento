@@ -669,3 +669,23 @@ kbd{display:inline-block;font-family:var(--text);font-style:normal;font-stretch:
 .col-rivais:not(.um) .rv-saldo{font-size:13px}
 .col-rivais:not(.um) .rv-rod span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:6px}
 .col-rivais:not(.um) .rv-rod span:last-child{white-space:nowrap}
+
+/* formação e nota embaixo do seu campo no leilão */
+.form-lei{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}
+.form-lei .fgrid-sala{margin-top:0}
+.nota-time{text-align:right;line-height:1}
+.nota-time b{display:block;font-family:var(--cond);font-stretch:78%;font-style:italic;font-weight:800;font-size:28px;color:var(--blue)}
+.nota-time span{font-size:11px;color:var(--ink3);font-weight:600}
+.sem-vaga{font-size:13px;color:var(--yellow);text-align:center;margin-top:8px;line-height:1.4}
+.sem-vaga:empty{display:none}
+/* 5 em campo: tudo maior, porque são poucos jogadores */
+body.cinco .campo-eu .tok{width:96px}
+body.cinco .campo-eu .tok .av{width:62px;height:62px;font-size:22px}
+body.cinco .campo-eu .tok.empty .av{font-size:28px}
+body.cinco .campo-eu .tok .nm{font-size:12px}
+body.cinco .col-rivais:not(.um) .rt i{width:22px;height:22px;font-size:8px}
+body.cinco .col-rivais:not(.um) .rt.vazio i{font-size:11px}
+body.cinco .col-rivais:not(.um) .rt b{font-size:7.5px}
+body.cinco .col-rivais.um .rt i{width:44px;height:44px;font-size:14px}
+body.cinco .col-rivais.um .rt.vazio i{width:34px;height:34px;font-size:16px}
+body.cinco .col-rivais.um .rt b{font-size:11px}

@@ -151,6 +151,13 @@ function renderLeilao(){
   const f=fichasFor(A.gasto);
   $('#euFichas').innerHTML=`<i class="ficha${f>0?' on':''}"></i><i class="ficha${f>1?' on':''}"></i>${f} de 2 Fichas`;
   $('#euForm').textContent=`${formNome(A.form)}${FORM_APELIDO[A.form]?' '+FORM_APELIDO[A.form]:''}`;
+  /* posições onde o jogador do lote encaixa bem no seu campo */
+  A.ideal=A.run&&L?new Set(A.lineup.map((s,i)=>!s.p&&pen(L.pos,s.pos)<=6?i:-1).filter(i=>i>=0)):new Set();
+  const sv=$('#semVaga');
+  sv.textContent=A.run&&L&&cnt<VAGAS&&!A.ideal.size?`Sem vaga de ${POS_NOME[L.pos].toLowerCase()} livre na sua formação. Se comprar, ele joga fora de posição e perde overall. Ou troque a formação.`:'';
+  const nt=A.lineup.filter(s=>s.p);
+  $('#euNota').textContent=nt.length?nota(Math.round(nt.reduce((t,s)=>t+eff(s.p,s.pos),0)/nt.length*10)/10):'—';
+  document.body.classList.toggle('cinco',VAGAS===5);
   /* centro: botões */
   const can=podeLance();
   let h='';
@@ -231,8 +238,6 @@ function showLot(){
   Object.assign(A,{price:0,leader:null,t:TEMPO,passed:false,hist:[]});
   $('#lead').textContent='Lance inicial'; $('#price').textContent='R$ '+L.inicial; $('#hist').innerHTML='';
   A.bots.forEach(b=>{b.max=Math.round(L.inicial*rnd(2.5,8)*b.agg);b.passou=b.stars.length>=VAGAS;});
-  /* posições onde o jogador do lote encaixa bem no seu campo */
-  A.ideal=new Set(A.lineup.map((s,i)=>!s.p&&pen(L.pos,s.pos)<=6?i:-1).filter(i=>i>=0));
 }
 function botLoop(b){
   if(!A.run) return;
@@ -268,7 +273,7 @@ async function endLot(){
       toast(fichasFor(A.gasto)>before?`Você ganhou uma Ficha. ${L.nome} está no seu banco: toque nele e depois numa posição.`:`${L.nome} é seu por R$ ${A.price}. Toque nele no banco e escolha a posição.`);
     }else{const b=A.bots.find(x=>x.id===A.leader);b.saldo-=A.price;b.gasto+=A.price;b.stars.push({...L});toast(`${b.name} levou ${L.nome} por R$ ${A.price}.`);}
   }else{ s.textContent='Sem lance'; A.unsold.push({...L}); toast(`${L.nome} ficou sem comprador.`); }
-  s.classList.add('show'); A.ideal=new Set(); renderLeilao();
+  s.classList.add('show'); renderLeilao();
   await sleep(1600); s.classList.remove('show');
   A.lot++;
   if(A.lot<A.lots.length){await sleep(300);startLot();} else finishAuction();
@@ -334,13 +339,20 @@ function iniciarPartida(sala){
 let locked=false;
 function renderForms(){
   $('#forms').innerHTML=formsDe(VAGAS).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''} title="${FORM_APELIDO[f]||''}">${formNome(f)}${FORM_APELIDO[f]?`<small>${FORM_APELIDO[f]}</small>`:''}</button>`).join('');
-  document.querySelectorAll('#forms button').forEach(b=>b.onclick=()=>{
-    const players=A.lineup.filter(s=>s.p).map(s=>s.p);
-    A.form=b.dataset.f; A.lineup=slotsOf(A.form);
-    // mantém os mesmos 11 e só redistribui pelas novas posições (você pode ajustar depois)
-    const {slots,extra}=autoFit(players,A.form); A.lineup=slots; A.bench.push(...extra); A.sel=null;
-    renderForms(); renderTeam(); toast(`Formação ${formNome(A.form)}${FORM_APELIDO[A.form]?' '+FORM_APELIDO[A.form]:''}. Confira as posições.`);
-  });
+  document.querySelectorAll('#forms button').forEach(b=>b.onclick=()=>trocarForm(b.dataset.f));
+  /* a mesma escolha, em miniatura, embaixo do seu campo no leilão */
+  const lf=$('#leiForms');
+  if(lf){lf.innerHTML=formsDe(VAGAS).map(f=>`<button class="${f===A.form?'act':''}" data-f="${f}" ${locked?'disabled':''}>${formNome(f)}${FORM_APELIDO[f]?`<small>${FORM_APELIDO[f]}</small>`:''}</button>`).join('');
+    lf.querySelectorAll('button').forEach(b=>b.onclick=()=>trocarForm(b.dataset.f));}
+}
+function trocarForm(f){
+  if(locked||f===A.form) return;
+  const players=A.lineup.filter(s=>s.p).map(s=>s.p);
+  A.form=f;
+  // mantém os mesmos jogadores e só redistribui pelas novas posições (você pode ajustar depois)
+  const {slots,extra}=autoFit(players,A.form); A.lineup=slots; A.bench.push(...extra); A.sel=null;
+  renderForms(); if(A.lots.length) renderLeilao(); else renderTeam();
+  toast(`Formação ${formNome(A.form)}${FORM_APELIDO[A.form]?' '+FORM_APELIDO[A.form]:''}. Confira as posições.`);
 }
 function renderTeam(){
   const selSlot=A.sel&&A.sel.type==='slot'?A.sel.i:null;
@@ -391,7 +403,7 @@ function slotClick(i){
   if(A.sel.type==='bench'){
     const p=A.bench.splice(A.sel.i,1)[0];
     if(s.p){ if(s.p.reserve) A.reservesPending=(A.reservesPending||0)+1; else A.bench.push(s.p); }
-    s.p=p; A.sel=null; fillMyReserves();
+    s.p=p; A.sel=null; fillMyReserves(); if(A.run) setTimeout(renderLeilao);
     const f=pen(p.pos,s.pos); if(f) toast(`${p.nome} é ${p.pos} e vai jogar de ${s.pos}`+(OVR_VISIVEL?`: overall cai de ${p.ovr} pra ${eff(p,s.pos)}.`:'. O overall cai.'));
   }else{
     if(A.sel.i===i){A.sel=null;renderTeam();return;}
